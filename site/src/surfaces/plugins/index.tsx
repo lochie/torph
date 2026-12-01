@@ -40,6 +40,8 @@ import { RippleDemo } from "./ripple";
 import { Mix } from "./mix";
 import { ShowDefault } from "./compare";
 import { GROUPS, type PluginName } from "./catalog";
+import { Showcase } from "./showcase";
+import type { PluginOption } from "./read";
 import styles from "./styles.module.scss";
 
 /** Each plugin's demo; a missing one is a type error. `wide` is too wide for half the grid. */
@@ -106,18 +108,48 @@ const usage = (name: PluginName) =>
 
 plugins={[${name}(), ...classic()]}`;
 
+const Options = ({ options }: { options: PluginOption[] }) => (
+  <table className={styles.options}>
+    <thead>
+      <tr>
+        <th>Option</th>
+        <th>Default</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      {options.map((option) => (
+        <tr key={option.name}>
+          <td>
+            <code>{option.name}</code>
+            <span className={styles.optionType}>{option.type}</span>
+          </td>
+          <td>{option.default && <code>{option.default}</code>}</td>
+          <td>
+            {option.description
+              .split("`")
+              .map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part))}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
 const Card = ({
   name,
   summary,
   Demo,
   wide,
   source,
+  options,
 }: {
   name: PluginName;
   summary: string;
   Demo: ComponentType;
   wide?: boolean;
   source: string;
+  options: PluginOption[];
 }) => {
   const [showDefault, setShowDefault] = React.useState(false);
   const [open, setOpen] = React.useState(false);
@@ -160,6 +192,7 @@ const Card = ({
       {open && (
         <div className={styles.source}>
           <CodeBlock code={usage(name)} />
+          {options.length > 0 && <Options options={options} />}
           <CodeBlock code={source} />
         </div>
       )}
@@ -169,8 +202,10 @@ const Card = ({
 
 export const Plugins = ({
   sources,
+  options,
 }: {
   sources: Record<PluginName, string>;
+  options: Record<PluginName, PluginOption[]>;
 }) => (
   <div className={styles.page}>
     <div className={styles.container}>
@@ -182,6 +217,8 @@ export const Plugins = ({
         </p>
         <CodeBlock code={INTRO} />
       </section>
+
+      <Showcase />
 
       <nav className={styles.index} aria-label="Plugins">
         {GROUPS.map((group) => (
@@ -218,6 +255,7 @@ export const Plugins = ({
                 {...plugin}
                 {...DEMOS[plugin.name]}
                 source={sources[plugin.name]}
+                options={options[plugin.name]}
               />
             ))}
           </div>

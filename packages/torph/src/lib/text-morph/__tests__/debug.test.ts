@@ -3,6 +3,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { TextMorph } from "../index";
 import { guarded } from "../../../debug/guard";
 import { enableDebug } from "../../../debug";
+import type { TorphPlugin } from "../plugin";
+import { classic, fade, groups, scale } from "../plugins";
 
 // As in engine.test.ts: happy-dom rejects a cancelled animation's `finished` for real.
 beforeAll(() => {
@@ -93,5 +95,50 @@ describe("the built-in plugins under debug", () => {
     }
     morph.destroy();
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe("the plugin list under debug", () => {
+  beforeAll(enableDebug);
+
+  const warnings = (plugins: TorphPlugin[], values: string[]) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const element = document.createElement("span");
+    document.body.appendChild(element);
+    const morph = new TextMorph({
+      element,
+      debug: true,
+      respectReducedMotion: false,
+      plugins,
+    });
+    for (const value of values) morph.update(value);
+    morph.destroy();
+    return warn.mock.calls.map((call) => String(call[0]));
+  };
+  const rising = (name: string): TorphPlugin => ({
+    name,
+    animate: { text: { enter: () => {} } },
+  });
+
+  it("names a plugin whose motion one in front of it takes", () => {
+    const [message] = warnings([...classic(), rising("behind")], ["a", "a b"]);
+    expect(message).toContain("behind()'s enter never run");
+    expect(message).toContain("fade()");
+  });
+
+  it("stays quiet when yours comes first", () => {
+    expect(warnings([rising("ahead"), ...classic()], ["a", "a b"])).toEqual([]);
+  });
+
+  it("says when nothing rolls a figure", () => {
+    const [message] = warnings([rising("alone")], ["Total 1", "Total 2"]);
+    expect(message).toContain('nothing rolls "1"');
+    expect(message).toContain("...classic()");
+  });
+
+  it("leaves a deliberate cut of the default set alone", () => {
+    expect(
+      warnings([groups(), fade(), scale()], ["Total 1", "Total 2"]),
+    ).toEqual([]);
   });
 });

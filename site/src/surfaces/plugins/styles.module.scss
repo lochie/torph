@@ -149,6 +149,15 @@
     cursor: default;
   }
 
+  &[data-drag] {
+    cursor: grab;
+    touch-action: pan-y;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
   &[data-mix] {
     min-height: 10rem;
     border-radius: 0.75rem;
@@ -169,6 +178,16 @@
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   color: var(--color-muted);
+}
+
+.dragHint {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+  pointer-events: none;
 }
 
 .morph {
@@ -286,6 +305,54 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 0 0.75rem 0.75rem;
+}
+
+.options {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--color);
+
+  th,
+  td {
+    padding: 0.375rem 0.75rem 0.375rem 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+
+  td:nth-child(2) {
+    max-width: 10rem;
+    overflow-wrap: break-word;
+  }
+
+  // Undoes the global `code` pill, which is sized for the homepage's install line.
+  code {
+    display: inline;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+    color: #fff;
+    user-select: text;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.optionType {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--color-muted);
 }
 
 .mix {

@@ -16,7 +16,7 @@ type Look = {
   code?: boolean;
 };
 
-const Rows = ({
+export const Rows = ({
   value,
   plugins,
   duration,

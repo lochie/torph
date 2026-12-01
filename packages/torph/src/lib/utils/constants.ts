@@ -12,3 +12,4 @@ export const EMPTY_ID = "empty";
 export const VAR_INK_TOP = "--torph-ink-top"; // The digits' ink reach from the line's centre, in em; set per font by the engine.
 export const VAR_INK_BOTTOM = "--torph-ink-bottom";
 export const DEBUG_GUARD = Symbol.for("torph.debug"); // A global, not an import: `torph/debug` must cost core nothing.
+export const DEBUG_CHECK = Symbol.for("torph.check");

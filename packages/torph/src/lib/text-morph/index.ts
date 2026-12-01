@@ -77,6 +77,7 @@ import {
   ATTR_TEXT,
   EMPTY_ID,
   DEBUG_GUARD,
+  DEBUG_CHECK,
 } from "../utils/constants";
 import {
   type ReducedMotionState,
@@ -830,6 +831,13 @@ export class TextMorph {
       segments = segmentText(value, this.options.locale!, this.plugins);
       splits = new Map();
     }
+
+    if (this.options.debug)
+      (
+        (globalThis as Record<symbol, unknown>)[DEBUG_CHECK] as
+          | ((p: readonly AnyPlugin[], v: string, s: Segment[]) => void)
+          | undefined
+      )?.(this.plugins, value, segments);
 
     // A zero-width space keeps in-flow content, preserving line box height during exits.
     const isEmptyTransition = segments.length === 0;

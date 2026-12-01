@@ -104,6 +104,8 @@ export default defineConfig((options) => {
       dts: true,
       target: "es2022",
       treeshake: true,
+      // Core's own `classic()`, so the check knows its plugins by identity.
+      esbuildPlugins: [aliasCorePlugin],
       minify: !options.watch,
     },
     // Svelte - DTS build (from types.ts only)
