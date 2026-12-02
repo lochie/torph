@@ -17,7 +17,7 @@ const ClockContext = React.createContext<Clock>({
   beat: 0,
   total: 0,
   beatMs: BEAT,
-  unit: 1,
+  unit: 0.8,
 });
 
 export const useClock = () => React.useContext(ClockContext);
@@ -48,7 +48,7 @@ export const Timeline = ({
 }) => {
   const ref = React.useRef<HTMLDivElement>(null);
   const [step, setStep] = React.useState(0);
-  const [unit, setUnit] = React.useState(1);
+  const [unit, setUnit] = React.useState(0.8); // the frame lays out at 800px: right before the observer reports
 
   React.useEffect(() => {
     const frame = ref.current;

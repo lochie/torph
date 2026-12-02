@@ -21,6 +21,7 @@
 
 .tile {
   position: relative;
+  container-type: inline-size;
   aspect-ratio: 1;
   border-radius: 1rem;
   overflow: hidden;
@@ -52,6 +53,11 @@
   overflow: hidden;
   transform-origin: 0 0;
   transform: scale(var(--fit, 0.4));
+
+  // From the first paint, before the script's --fit: the server's HTML would otherwise show a frame at 0.4.
+  @supports (scale: calc(1px / 1px)) {
+    transform: #{"scale(calc(100cqw / 800px))"}; // typed arithmetic, which Sass would try to evaluate
+  }
 }
 
 .frame {
