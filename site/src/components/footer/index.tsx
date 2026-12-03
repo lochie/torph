@@ -1,6 +1,7 @@
 import styles from "./styles.module.scss";
 
 import { version } from "./../../../../packages/torph/package.json";
+import Image from "next/image";
 import Link from "next/link";
 
 export const Footer = () => {
@@ -13,7 +14,7 @@ export const Footer = () => {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img
+          <Image
             src="https://lochie.me/avatar.jpg"
             alt=""
             width={20}
@@ -33,11 +34,9 @@ export const Footer = () => {
           GitHub
         </a>
         {" • "}
-        <Link href="/examples">Examples</Link>
-        {" • "}
         <Link href="/showcase">Showcase</Link>
         {" • "}
-        <Link href="/playground">Playground</Link>
+        <Link href="/testbench">Testbench</Link>
       </div>
     </footer>
   );

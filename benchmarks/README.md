@@ -69,5 +69,5 @@ pnpm site:dev
 ```
 
 - Demo: <http://localhost:3000>
-- Playground: <http://localhost:3000/playground>
+- Testbench: <http://localhost:3000/testbench>
 - Examples: <http://localhost:3000/examples>

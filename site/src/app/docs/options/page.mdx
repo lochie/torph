@@ -1,0 +1,77 @@
+import { Accordion, Item, LinesDemo, SpringDemo } from "@/surfaces/docs";
+
+export const metadata = {
+  title: "Options • Torph",
+  description: "Every option torph's components take: timing, plugins, numbers, callbacks and more.",
+};
+
+# Options
+
+Every component takes the same options. In React, Vue and Svelte they're props (`class` for `className` in Vue and Svelte). In plain JavaScript they go to `new TextMorph({ ... })`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `children` / `text` | | The text. React formats a number for you. |
+| `duration` | `400` | Milliseconds per morph. Ignored with a spring. |
+| `ease` | `"cubic-bezier(0.19, 1, 0.22, 1)"` | A CSS easing or a [spring](#springs). |
+| `plugins` | `[classic()]` | How text is cut up and moves. See [plugins](/docs/plugins). |
+| `locale` | `"en"` | For splitting words and formatting numbers. |
+| `decimals` | | Fraction digits for a number. |
+| `disabled` | `false` | Swap text without animating. |
+| `respectReducedMotion` | `true` | Don't animate for reduced motion. |
+| `willChange` | `false` | Keep text on the GPU at rest. |
+| `debug` | `false` | Outline the boxes torph moves. See [debugging](/docs/debugging). |
+| `onAnimationStart` | | A morph began. |
+| `onAnimationComplete` | | A morph finished. |
+| `onAnimationCancel` | | The next morph cut this one short. |
+| `as` | `"span"` | The element to render. |
+| `className`, `style` | | Passed to the element. |
+
+## Springs
+
+Pass spring parameters to `ease`. The spring sets how long a morph takes.
+
+```tsx
+<TextMorph ease={{ stiffness: 200, damping: 20 }}>{text}</TextMorph>
+```
+
+<SpringDemo />
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `stiffness` | `100` | How hard the spring pulls. |
+| `damping` | `10` | How quickly it stops bouncing. |
+| `mass` | `1` | How heavy the moving text is. |
+| `precision` | `0.001` | How close to rest counts as settled. |
+
+## Multi-line text
+
+A newline in the value is a line break, and text morphs across lines like anywhere else.
+
+```tsx
+<TextMorph>{"Design it.\nBuild it.\nShip it."}</TextMorph>
+```
+
+<LinesDemo />
+
+## Text matching
+
+The matching torph runs on is exported, for building your own behaviour on top of it:
+
+- `segmentText(value, locale)` splits a value into segments.
+- `diffSegments(oldSegments, newText, locale)` matches a new value against old segments, and returns what persists, enters and exits.
+
+## Troubleshooting
+
+<Accordion>
+<Item title="Text sharpens or shifts slightly the moment a morph ends">
+
+Set `willChange`. Leave it off inside a zoomed or scaled container, where it can make small text worse.
+
+</Item>
+<Item title="Text looks soft while it morphs inside a scaled container">
+
+Size the container with `zoom` or `font-size` instead of `transform: scale()`.
+
+</Item>
+</Accordion>

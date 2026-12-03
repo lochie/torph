@@ -7,10 +7,10 @@ torph is a dependency-free animated text component. pnpm workspace, published fr
 | Path                                                 | What                                                                                  |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | [packages/torph/](packages/torph/)                   | The library. Core engine + React / Vue / Svelte wrappers. The only published package. |
-| [packages/test-cases/](packages/test-cases/)         | Shared morph corpus. Consumed by vitest _and_ the site playground.                    |
-| [site/](site/)                                       | Next.js docs site — torph.lochie.me.                                                  |
+| [packages/test-cases/](packages/test-cases/)         | Shared morph corpus. Consumed by vitest _and_ the site testbench.                     |
+| [site/](site/)                                       | Next.js docs site — torph.dev.                                                        |
 | [apps/](apps/)                                       | One integration example per framework. Not published, ignored by changesets.          |
-| [scripts/bundle-sizes.mjs](scripts/bundle-sizes.mjs) | Measures dist gzip sizes into the playground. Runs in `site:build`.                   |
+| [scripts/bundle-sizes.mjs](scripts/bundle-sizes.mjs) | Measures dist gzip sizes into the testbench. Runs in `site:build`.                    |
 
 ## Commands
 
@@ -60,11 +60,11 @@ Prettier + eslint flat config, both in `packages/torph/`. Formatting is prettier
 
 ## The library
 
-One engine. `TextMorph` handles text and numbers both; numbers are a `kind` (`"digit" | "symbol"`) on `Segment`, on by default, opt out with the `numbers` prop.
+One engine. `TextMorph` handles text and numbers both; numbers are a `kind` (`"digit" | "symbol"`) on `Segment`, on by default as the `numbers()` plugin in `classic()`, torph's default set; a `plugins` list without it opts out.
 
 **Segment IDs are the only identity** used for FLIP tracking and DOM reconciliation. A duplicate ID means visible text loss, because reconciliation hands one element to two segments. `createIdAllocator()` in [segment.ts](packages/torph/src/lib/text-morph/utils/segment.ts) is the single source of uniqueness for text; `unique-ids.test.ts` asserts the invariant. Don't mint text IDs outside it.
 
-There are two exceptions. Numbers: `mintId()` in [number.ts](packages/torph/src/lib/text-morph/utils/number.ts) issues `\u0000n<counter>`: text IDs are derived from the text, so a NULL prefix cannot collide with one, and a counter that only climbs cannot collide with an ID a number is still carrying from an earlier morph. Ligatures: `ligate()` in [ligature.ts](packages/torph/src/lib/text-morph/utils/ligature.ts) joins segments the font draws as one glyph into one box with the ID `\u0000l` plus its parts' IDs joined by NULL — off every text ID by the NULL, off every number's by the `l`, and unique because its parts are. Ligated segments exist only in the DOM; the diff always sees the unjoined ones. Any further ID source has to argue for its own disjointness the same way.
+There are three exceptions. Plugins: `pluginIds()` in [plugin.ts](packages/torph/src/lib/text-morph/plugin.ts) issues `\u0000p` + the plugin's name + NULL + a climbing counter or a NULL-free base, through the value's allocator — off every text ID by the NULL, off the other sources by the `p`, off other plugins by the name, and the counter only climbs, so it cannot meet an ID a box still carries from an earlier morph. Numbers are a plugin and mint through it; `mintId()` in [number.ts](packages/torph/src/lib/text-morph/utils/number.ts) (`\u0000n<counter>`) is only the default for a bare call to the public `segmentNumber`. Ligatures: `ligate()` in [ligature.ts](packages/torph/src/lib/text-morph/utils/ligature.ts) joins segments the font draws as one glyph into one box with the ID `\u0000l` plus its parts' IDs joined by NULL — off every text ID by the NULL, off the others by the `l`, and unique because its parts are. Ligated segments exist only in the DOM; the diff always sees the unjoined ones. Any further ID source has to argue for its own disjointness the same way.
 
 **Adding a file under `src/lib/`** — `tsup.config.ts`'s `aliasCorePlugin` externalises only paths matching `../lib/text-morph`. Anything else imported from a framework wrapper gets inlined into that wrapper's bundle. This once cost the React entry 4.6 kB gzip.
 
@@ -82,12 +82,12 @@ happy-dom has **no layout** — every rect is zero. Assert intent (a transform w
 
 ### Test cases
 
-[packages/test-cases/](packages/test-cases/) holds the morph corpus and its verifiers. The torph API is _injected_ rather than imported so one definition runs twice: vitest passes the source functions, the site playground passes the bundled ones. A case added to `cases.ts` / `number-cases.ts` shows up in both.
+[packages/test-cases/](packages/test-cases/) holds the morph corpus and its verifiers. The torph API is _injected_ rather than imported so one definition runs twice: vitest passes the source functions, the site testbench passes the bundled ones. A case added to `cases.ts` / `number-cases.ts` shows up in both.
 
 ## Site
 
 - `app/` — routes only. Thin; a page composes a surface.
-- `surfaces/` — one folder per page (`homepage/`, `playground/`). A demo lives in a subfolder of the surface that shows it — `homepage/examples/`, `playground/input-demo/`. There is no shared demo folder; the second page to want a demo is what earns one.
+- `surfaces/` — one folder per page (`homepage/`, `testbench/`). A demo lives in a subfolder of the surface that shows it — `homepage/examples/`, `testbench/input-demo/`. There is no shared demo folder; the second page to want a demo is what earns one.
 - `components/` — reusable UI, `index.tsx` + `styles.module.scss` per folder.
 - SCSS modules. The shared palette and fonts are CSS custom properties in [styles/modules/variables.scss](site/src/styles/modules/variables.scss) — use `var(--border)` etc. rather than re-picking a theme colour; one-off literals inline are fine.
 - `@/` aliases `site/src/`.

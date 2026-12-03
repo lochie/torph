@@ -2,6 +2,7 @@
 
 import styles from "./styles.module.scss";
 
+import Image from "next/image";
 import { CSSProperties, Fragment, useEffect, useRef } from "react";
 
 import { Footer } from "@/components/footer";
@@ -14,20 +15,6 @@ const XLogo = () => (
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 );
-
-/**
- * Pinned to a locale and to UTC so the server and the client agree on the
- * string. Left to the reader's locale it renders one way in the HTML and
- * another after hydration, which React counts as a mismatch.
- */
-const DATE = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-const formatDate = (date: string) => DATE.format(new Date(`${date}T00:00:00Z`));
 
 const ENTITY = /(https?:\/\/\S+|@\w{1,15})/g;
 
@@ -119,7 +106,7 @@ const Card = ({ entry }: { entry: Entry }) => {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img
+          <Image
             src={`/showcase/${entry.slug}-avatar.jpg`}
             alt=""
             width={40}

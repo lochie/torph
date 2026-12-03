@@ -1,0 +1,33 @@
+import { FrameworkTabs } from "@/components/framework-tabs";
+import { HelloDemo } from "@/surfaces/docs";
+import { USAGE } from "@/surfaces/docs/usage";
+
+export const metadata = {
+  title: "Getting started • Torph",
+  description: "Install torph and animate text in React, Vue, Svelte or plain JavaScript.",
+};
+
+# Getting started
+
+torph animates text from one value to the next. What stays slides to its new place, what's new arrives, and what's gone leaves. It has no dependencies and works with React, Vue, Svelte and plain JavaScript.
+
+<HelloDemo />
+
+## Install
+
+```bash
+pnpm add torph
+```
+
+## Usage
+
+Put the text in `TextMorph`. Whenever it changes, the text morphs.
+
+<FrameworkTabs tabs={USAGE} />
+
+## Good to know
+
+- **Reduced motion:** torph follows `prefers-reduced-motion` and swaps the text without animating it. Set `respectReducedMotion` to `false` to always animate.
+- **Interruptions:** a new value can arrive mid-morph. Text picks up from where it is on screen, so fast updates stay smooth.
+- **At rest it's plain text:** torph only splits text into pieces while it moves, so selecting, copying and screen readers see ordinary text.
+- **Server rendering:** the React component renders its text, line breaks included, on the server. Vue and Svelte render it once they mount.

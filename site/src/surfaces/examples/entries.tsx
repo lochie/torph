@@ -1,9 +1,8 @@
-import type { ComponentType } from "react";
+import React, { type ComponentType } from "react";
 
 import {
   BubbleSlider,
   CurrencySwap,
-  DebugBoxes,
   Delta,
   Dimensions,
   Download,
@@ -16,28 +15,40 @@ import {
   ExampleRewrite,
   ExampleTicker,
   Filters,
+  Greetings,
   HexColour,
   HoldToConfirm,
   Install,
-  NumbersOff,
   NumoraField,
   PullToCount,
   RangeShove,
   RatingSlider,
+  RelativeTime,
   ReorderList,
   ResultsSummary,
   SloshGauge,
   SpinDial,
   SplitBar,
-  Spring,
   SqueezeToAbbreviate,
   SquishyNumber,
   Streaming,
-  TrailingTag,
   Units,
   Versions,
   Wallet,
 } from "@/surfaces/demos";
+import { ShowcaseFrame } from "@/surfaces/plugins/showcase";
+
+const PluginLabel = ({ names }: { names: string[] }) => (
+  <>
+    {names.map((name, i) => (
+      <React.Fragment key={name}>
+        {i > 0 && " + "}
+        <a href={`/plugins#${name}`}>{name}</a>
+      </React.Fragment>
+    ))}
+    {names.length > 1 ? " plugins" : " plugin"}
+  </>
+);
 
 export type Demo = {
   label?: React.ReactNode;
@@ -75,14 +86,16 @@ export const DEMOS: Demo[] = [
     ),
     Component: NumoraField,
   },
-  { Component: Streaming },
-  { Component: ExampleCopy },
+  { label: <PluginLabel names={["mask"]} />, Component: Streaming },
+  { label: <PluginLabel names={["blur"]} />, Component: ExampleCopy },
   { Component: HexColour },
   { Component: Wallet },
-  { Component: Delta },
-  { Component: Earned },
+  { label: <PluginLabel names={["trend"]} />, Component: Delta },
+  { label: <PluginLabel names={["odometer"]} />, Component: Earned },
   { Component: Filters },
-  { Component: Versions },
+  { Component: Greetings },
+  { Component: RelativeTime },
+  { label: <PluginLabel names={["mask"]} />, Component: Versions },
   { Component: HoldToConfirm },
   { Component: Units },
   { Component: CurrencySwap },
@@ -90,10 +103,10 @@ export const DEMOS: Demo[] = [
   { Component: Dimensions },
   { Component: ResultsSummary },
 
-  { Component: ExampleRewrite },
+  { label: <PluginLabel names={["mask"]} />, Component: ExampleRewrite },
   { Component: ExampleTicker },
-  { Component: ExampleChart },
-  { Component: Download },
+  { label: <PluginLabel names={["odometer"]} />, Component: ExampleChart },
+  { label: <PluginLabel names={["odometer"]} />, Component: Download },
   { Component: ReorderList },
   { Component: PullToCount },
   { Component: RatingSlider },
@@ -103,7 +116,15 @@ export const DEMOS: Demo[] = [
   { Component: SquishyNumber },
   { Component: SqueezeToAbbreviate },
 
+  {
+    label: <PluginLabel names={["slot"]} />,
+    Component: () => <ShowcaseFrame id="auth" />,
+  },
+  {
+    label: <PluginLabel names={["flap"]} />,
+    Component: () => <ShowcaseFrame id="boarding" />,
+  },
+
   { Component: SloshGauge },
   { Component: ExampleNumber },
-  { Component: TrailingTag },
 ];

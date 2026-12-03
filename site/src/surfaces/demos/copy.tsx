@@ -3,6 +3,7 @@ import styles from "./card.module.scss";
 import React from "react";
 import { TextMorph } from "torph/react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { blur } from "torph/plugins/blur";
 
 const states = [
   {
@@ -27,7 +28,9 @@ export const ExampleCopy = () => {
 
   return (
     <div className={styles.codeblock}>
-      <TextMorph>{states[currentStateIndex].label}</TextMorph>
+      <TextMorph plugins={[blur()]}>
+        {states[currentStateIndex].label}
+      </TextMorph>
     </div>
   );
 };
