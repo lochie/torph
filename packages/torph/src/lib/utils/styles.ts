@@ -33,20 +33,7 @@ const TORPH_CSS =
   opacity: 1;
 }
 ` +
-  /*
-   * Chrome puts whatever paints after a moving box on GPU layers of its own, and draws
-   * still text there half a pixel off until the morph ends. Lifted, the moving boxes
-   * paint last, so nothing still comes after them. Isolated, they lift only in the root.
-   */
   `
-[${ATTR_ROOT}] {
-  isolation: isolate;
-}
-
-[${ATTR_MOVING}] {
-  z-index: 1;
-}
-
 [${ATTR_ROOT}][${ATTR_WILL_CHANGE}] {
   will-change: transform, width, height;
 }

@@ -47,11 +47,11 @@ import { mask } from "torph/plugins/mask";
 <TextMorph plugins={[mask()]}>{headline}</TextMorph>;
 ```
 
-See every plugin moving on the [plugins page](https://torph.lochie.me/plugins).
+See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
 ## Documentation
 
-Options, numbers, plugins and writing your own are at [torph.lochie.me/docs](https://torph.lochie.me/docs).
+Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).
 
 ## Found this useful?
 

@@ -175,19 +175,19 @@ export const DEFAULT_TEXT_MORPH_OPTIONS = {
 const STILL = 0.1; // px — a box that moved less keeps its running animation rather than a new one, which is garbage on every update
 const PROBE = 100; // px — a known layout length, to read an ancestor transform off the screen.
 
-const lifts = new WeakMap<HTMLElement, Motion>();
+const moving = new WeakMap<HTMLElement, Motion>();
 
 /** Marks a box as moving until its motion settles, unless a later morph has moved it again by then. */
-function lift(box: HTMLElement, motion: Motion) {
+function markMoving(box: HTMLElement, motion: Motion) {
   if (!motion || (Array.isArray(motion) && motion.length === 0)) return;
-  lifts.set(box, motion);
+  moving.set(box, motion);
   box.setAttribute(ATTR_MOVING, "");
   const done = Array.isArray(motion)
     ? Promise.allSettled(motion.map((a) => a.finished))
     : motion.catch(() => {});
   done.then(() => {
-    if (lifts.get(box) !== motion) return;
-    lifts.delete(box);
+    if (moving.get(box) !== motion) return;
+    moving.delete(box);
     box.removeAttribute(ATTR_MOVING);
   });
 }
@@ -1532,7 +1532,7 @@ export class TextMorph {
       motion = fallback();
     }
     this.decorate(name, kind, box, scene, base);
-    lift(box, motion);
+    markMoving(box, motion);
   }
 
   /** With `debug` on and `torph/debug` enabled, a hook that reads layout is named in a warning. */

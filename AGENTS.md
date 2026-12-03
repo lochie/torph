@@ -8,7 +8,7 @@ torph is a dependency-free animated text component. pnpm workspace, published fr
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | [packages/torph/](packages/torph/)                   | The library. Core engine + React / Vue / Svelte wrappers. The only published package. |
 | [packages/test-cases/](packages/test-cases/)         | Shared morph corpus. Consumed by vitest _and_ the site testbench.                     |
-| [site/](site/)                                       | Next.js docs site — torph.lochie.me.                                                  |
+| [site/](site/)                                       | Next.js docs site — torph.dev.                                                        |
 | [apps/](apps/)                                       | One integration example per framework. Not published, ignored by changesets.          |
 | [scripts/bundle-sizes.mjs](scripts/bundle-sizes.mjs) | Measures dist gzip sizes into the testbench. Runs in `site:build`.                    |
 
