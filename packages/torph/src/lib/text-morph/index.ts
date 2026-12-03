@@ -1025,7 +1025,10 @@ export class TextMorph {
       (lines, segment) => (segment.string === "\n" ? lines + 1 : lines),
       1,
     );
-    const height = (element.offsetHeight || 20 * lineCount) / lineCount;
+    // The computed line-height, unrounded; `normal` is whole pixels already, so offsetHeight is exact for it.
+    const set = parseFloat(style?.lineHeight ?? "");
+    const height =
+      set > 0 ? set : (element.offsetHeight || 20 * lineCount) / lineCount;
     const line = { height, clear: height + clip.top + clip.bottom };
     yield;
 

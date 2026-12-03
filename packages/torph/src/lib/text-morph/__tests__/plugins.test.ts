@@ -337,6 +337,22 @@ describe("a plugin's ease", () => {
 });
 
 describe("what a hook knows about the rest of the morph", () => {
+  it("gets the line's height unrounded, so a hook travelling several lines lands where the text rests", () => {
+    const heights: number[] = [];
+    const plugin: TorphPlugin = {
+      name: "line",
+      animate: {
+        text: { enter: (_box, c) => void heights.push(c.line.height) },
+      },
+    };
+    const { element, morph } = mount({ plugins: [plugin] });
+    element.style.lineHeight = "13.6px";
+    morph.update("a");
+    morph.update("a b");
+    expect(heights.length).toBeGreaterThan(0);
+    expect(new Set(heights)).toEqual(new Set([13.6]));
+  });
+
   it("numbers each side in reading order, and counts both", () => {
     const seen: string[] = [];
     const plugin: TorphPlugin = {
