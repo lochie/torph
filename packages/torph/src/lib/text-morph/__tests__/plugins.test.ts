@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { classic, fade } from "../plugins";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { TextMorph } from "../index";
 import { MorphController } from "../controller";
 import type { TorphPlugin } from "../plugin";
@@ -227,16 +227,20 @@ describe("claims", () => {
 });
 
 describe("wrapper identity", () => {
-  it("keys plugins by name and key, not by object", () => {
+  it("rebuilds for a new plugin list, known by name and key, not by object", () => {
     const blur = (amount: number): TorphPlugin => ({
       name: "blur",
       key: String(amount),
     });
+    const destroy = vi.spyOn(TextMorph.prototype, "destroy");
     const controller = new MorphController();
     controller.attach(document.createElement("span"), { plugins: [blur(4)] });
-    expect(controller.needsRecreate({ plugins: [blur(4)] })).toBe(false);
-    expect(controller.needsRecreate({ plugins: [blur(6)] })).toBe(true);
+    controller.configure({ plugins: [blur(4)], duration: 300 });
+    expect(destroy).not.toHaveBeenCalled();
+    controller.configure({ plugins: [blur(6)] });
+    expect(destroy).toHaveBeenCalledTimes(1);
     controller.destroy();
+    destroy.mockRestore();
   });
 });
 

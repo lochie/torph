@@ -525,6 +525,8 @@ function flush() {
   if (failure) throw failure;
 }
 
+type Options = Omit<TextMorphOptions, "element">;
+
 const unwaited = new Map<HTMLElement, (box: HTMLElement) => void>();
 
 /** The flush's leavers whose hook returned nothing, after its writes and in one query per root: each getAnimations() walks every animation on the page. */
@@ -548,9 +550,9 @@ function waitLeaving() {
 
 export class TextMorph {
   private element: HTMLElement;
-  private options: Omit<TextMorphOptions, "element" | "ease"> & {
-    ease?: string;
-  } = {};
+  // As given, so a later `configure` can change one option and keep the rest.
+  private given: Options = {};
+  private options: Omit<Options, "ease"> & { ease?: string } = {};
 
   private data: HTMLElement | string;
 
@@ -600,40 +602,52 @@ export class TextMorph {
   private tween: AbortController | null = null;
   private tweening = false;
 
-  constructor(options: TextMorphOptions) {
+  constructor({ element, ...options }: TextMorphOptions) {
+    this.element = element;
+    this.data = "";
+    // Set, the author's list replaces torph's own; `[]` is the engine alone. Fixed once built: a plugin's CSS, state and teardown come with the instance.
+    this.plugins = options.plugins ?? CLASSIC;
+    this.owners = kindOwners(this.plugins);
+    this.slotInk = slotInk(this.plugins);
+    this.configure(options);
+
+    if (!this.isDisabled()) this.setup();
+  }
+
+  /** Changes options on the live instance, all but `plugins`; the next update morphs with them. An option given as `undefined` goes back to its default. */
+  configure(options: Options) {
+    this.given = { ...this.given, ...options };
     // A prop left off in JSX arrives as an explicit `undefined`, which would spread
     // over the default rather than fall back to it — and `undefined * fraction` is NaN.
     const given = Object.fromEntries(
-      Object.entries(options).filter(([, value]) => value !== undefined),
-    ) as TextMorphOptions;
+      Object.entries(this.given).filter(([, value]) => value !== undefined),
+    ) as Options;
 
-    // Set, the author's list replaces torph's own; `[]` is the engine alone.
-    const plugins = given.plugins ?? CLASSIC;
     const { ease: rawEase, ...rest } = {
       ...DEFAULT_TEXT_MORPH_OPTIONS,
       ...given,
       // The author's ease, else the first plugin's that has one.
       ease:
         given.ease ??
-        plugins.find((plugin) => plugin.ease)?.ease ??
+        this.plugins.find((plugin) => plugin.ease)?.ease ??
         DEFAULT_TEXT_MORPH_OPTIONS.ease,
     };
     const { ease, duration } = resolveEase(rawEase, rest.duration!);
 
     this.options = { ...rest, ease, duration };
-    this.plugins = plugins;
-    this.owners = kindOwners(this.plugins);
-    this.slotInk = slotInk(this.plugins);
 
-    this.element = options.element;
+    if (!this.options.respectReducedMotion) {
+      this.reducedMotion?.destroy();
+      this.reducedMotion = null;
+    } else this.reducedMotion ??= createReducedMotionListener();
 
-    if (this.options.respectReducedMotion) {
-      this.reducedMotion = createReducedMotionListener();
+    if (this.hasSetup) {
+      this.element.toggleAttribute(ATTR_DEBUG, Boolean(this.options.debug));
+      this.element.toggleAttribute(
+        ATTR_WILL_CHANGE,
+        Boolean(this.options.willChange),
+      );
     }
-
-    this.data = "";
-
-    if (!this.isDisabled()) this.setup();
   }
 
   /** Deferred, not done in the constructor: `prefers-reduced-motion` can change after it. */
