@@ -13,7 +13,7 @@ export const SpeechBubble = ({
 }) => {
   return (
     <div className={styles.container} data-tail={tail}>
-      <TextMorph plugins={[mask({ stagger: 700 })]}>
+      <TextMorph plugins={[mask({ stagger: 700 })]} willChange>
         {wrap(message, 24)}
       </TextMorph>
     </div>

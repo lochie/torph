@@ -41,7 +41,8 @@ $well: #262626;
   background: #131313;
 }
 
-// Laid out at DESIGN px and scaled to fit (--fit from the tile's width), so it never reflows.
+// Laid out at DESIGN px and zoomed to fit (--fit from the tile's width), so it never reflows.
+// `zoom`, not a scale transform: under a scaled ancestor Chrome draws moving text soft and shifts its neighbours at rest.
 .lift {
   position: absolute;
   top: 0;
@@ -49,12 +50,11 @@ $well: #262626;
   width: 800px;
   height: 800px;
   overflow: hidden;
-  transform-origin: 0 0;
-  transform: scale(var(--fit, 0.4));
+  zoom: var(--fit, 0.4);
 
   // From the first paint, before the script's --fit: the server's HTML would otherwise show a frame at 0.4.
-  @supports (scale: calc(1px / 1px)) {
-    transform: #{"scale(calc(100cqw / 800px))"}; // typed arithmetic, which Sass would try to evaluate
+  @supports (zoom: calc(1px / 1px)) {
+    zoom: #{"calc(100cqw / 800px)"}; // typed arithmetic, which Sass would try to evaluate
   }
 }
 
@@ -72,6 +72,7 @@ $well: #262626;
   -webkit-font-smoothing: antialiased;
 }
 
+// Which plugins a tile shows, on hover or when tabbed into: out of the way of the demo otherwise.
 .chips {
   position: absolute;
   left: 0.625rem;
@@ -79,6 +80,17 @@ $well: #262626;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 150ms ease;
+
+  .tile:hover &,
+  .tile:focus-within & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
 
   // Two to a row, they'd cover the card.
   @media (max-width: 760px) {
@@ -154,7 +166,7 @@ $well: #262626;
   font-weight: 300;
   letter-spacing: -0.06em;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  transform: translateX(-0.5rem);
 }
 
 .condition {
@@ -279,17 +291,38 @@ $well: #262626;
 }
 
 .cover {
+  position: relative;
+  overflow: hidden;
   width: u(150);
   height: u(150);
   border-radius: u(32);
-  animation: cover 450ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
 }
 
-@keyframes cover {
-  from {
-    transform: scale(0.8);
-    opacity: 0;
-  }
+// Half again the cover's side and centred on it, so turned to 45° it still fills every corner.
+.coverLayer {
+  position: absolute;
+  inset: -25%;
+}
+
+.coverStack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.coverBand {
+  flex: none;
+}
+
+.sun {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
 }
 
 .miniMeta {
@@ -308,24 +341,6 @@ $well: #262626;
 .miniArtist {
   font-size: u(32);
   color: var(--color-muted);
-}
-
-.miniPlay {
-  display: grid;
-  place-items: center;
-  width: u(104);
-  height: u(104);
-  border-radius: 50%;
-  background: #fff;
-
-  svg {
-    width: u(46);
-    height: u(46);
-    fill: none;
-    stroke: $panel;
-    stroke-width: 3.5;
-    stroke-linecap: round;
-  }
 }
 
 .miniProgress {
@@ -367,6 +382,9 @@ $well: #262626;
 .ticket {
   --stub: #{u(240)};
   --notch: #{u(28)};
+  --perforation: #{u(3)};
+  // On the middle of the perforation, which is drawn inside the stub's edge.
+  --notch-x: calc(100% - var(--stub) + var(--perforation) / 2);
 
   display: flex;
   width: u(900);
@@ -375,12 +393,12 @@ $well: #262626;
   color: #fff;
   mask:
     radial-gradient(
-      circle at calc(100% - var(--stub)) 0,
+      circle at var(--notch-x) 0,
       transparent var(--notch),
       #000 calc(var(--notch) + 0.5px)
     ),
     radial-gradient(
-      circle at calc(100% - var(--stub)) 100%,
+      circle at var(--notch-x) 100%,
       transparent var(--notch),
       #000 calc(var(--notch) + 0.5px)
     );
@@ -446,7 +464,7 @@ $well: #262626;
   display: grid;
   place-items: center;
   width: var(--stub);
-  border-left: u(3) dashed $line;
+  border-left: var(--perforation) dashed $line;
 
   .field {
     align-items: center;
@@ -470,7 +488,7 @@ $well: #262626;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: u(34);
+  font-size: u(42);
   font-weight: 500;
   color: var(--color-muted);
 }

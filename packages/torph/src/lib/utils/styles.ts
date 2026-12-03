@@ -2,6 +2,8 @@ import {
   ATTR_ROOT,
   ATTR_ITEM,
   ATTR_DEBUG,
+  ATTR_WILL_CHANGE,
+  ATTR_MOVING,
   ATTR_SLOT,
   ATTR_SR,
   ATTR_TEXT,
@@ -29,6 +31,24 @@ const TORPH_CSS =
   position: relative;
   transform: none;
   opacity: 1;
+}
+` +
+  /*
+   * Chrome puts whatever paints after a moving box on GPU layers of its own, and draws
+   * still text there half a pixel off until the morph ends. Lifted, the moving boxes
+   * paint last, so nothing still comes after them. Isolated, they lift only in the root.
+   */
+  `
+[${ATTR_ROOT}] {
+  isolation: isolate;
+}
+
+[${ATTR_MOVING}] {
+  z-index: 1;
+}
+
+[${ATTR_ROOT}][${ATTR_WILL_CHANGE}] {
+  will-change: transform, width, height;
 }
 ` +
   /*
@@ -114,11 +134,12 @@ const TORPH_CSS =
    * it stays in step with the slide at any duration. The band (--torph-fade, 0 for a
    * hard edge) must eat into the box: the clip trims at the border box, so a ramp
    * reaching past it sits in territory already removed and is never seen. no-clip
-   * plus repeat-x is what carries the profile across glyph overhang.
+   * plus repeat-x is what carries the profile across glyph overhang. Only while the
+   * slot's text moves: Chrome draws masked still text half a pixel off.
    */
   `
 @supports (mask-clip: no-clip) or (-webkit-mask-clip: no-clip) {
-  [${ATTR_SLOT}] {
+  [${ATTR_SLOT}][${ATTR_MOVING}] {
     --torph-mask: linear-gradient(
       to bottom,
       transparent,

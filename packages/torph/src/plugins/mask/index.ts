@@ -4,7 +4,7 @@ import { lineOf, type Lines } from "../line";
 import { went } from "../went";
 
 export type MaskOptions = {
-  /** How far text tips back as it comes in, in degrees. */
+  /** How far text tips back as it comes in, in degrees; 0, the default, slides it flat. */
   tilt?: number;
   /** Each word's start after the one before, as a share of the duration. */
   stagger?: number;
@@ -31,13 +31,13 @@ const OVERSHOOT = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 const SIDEWAYS_CLIP = "inset(0 0 0 0)";
 
 /**
- * What arrives comes into place from behind its line, tipping up as it comes, and what
+ * What arrives comes into place from behind its line, and what
  * leaves goes out of it; what stays, stays, split as torph splits it. Each box's outer
  * box is the mask: it moves only with its line, while the text inside it moves, so the
  * mask holds still on every line.
  */
 export function mask({
-  tilt = 45,
+  tilt = 0,
   stagger = 0.04,
   cascade = "word",
   letters = false,
@@ -62,10 +62,16 @@ export function mask({
       right: "0 50%",
       left: "100% 50%",
     }[edge];
-    return { transform: `${LENS} ${shift} ${tip}`, transformOrigin: origin };
+    return {
+      transform: tilt ? `${LENS} ${shift} ${tip}` : shift,
+      transformOrigin: origin,
+    };
   };
+  // Flat, no lens at all: Chrome draws a rotated box from a bitmap until it rests, then sharpens it.
   const level = (origin: string) => ({
-    transform: `${LENS} translate(0px, 0px) rotateX(0deg) rotateY(0deg)`,
+    transform: tilt
+      ? `${LENS} translate(0px, 0px) rotateX(0deg) rotateY(0deg)`
+      : "translate(0px, 0px)",
     transformOrigin: origin,
   });
   const opposite = {

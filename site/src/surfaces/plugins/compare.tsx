@@ -33,11 +33,7 @@ export const Rows = ({
     .join(" ");
   return (
     <>
-      <TextMorph
-        className={morph}
-        duration={duration}
-        plugins={plugins}
-      >
+      <TextMorph className={morph} duration={duration} plugins={plugins}>
         {value}
       </TextMorph>
       {showDefault && (

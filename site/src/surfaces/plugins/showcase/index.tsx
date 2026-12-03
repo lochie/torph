@@ -4,7 +4,7 @@ import { Timeline } from "./clock";
 import { EXAMPLES, type Example } from "./examples";
 import styles from "./styles.module.scss";
 
-// The frame always lays out at this size and is only ever scaled: resizing it mid-morph would leave torph's pinned pixels behind.
+// The frame always lays out at this size and is only ever zoomed: resizing it mid-morph would leave torph's pinned pixels behind.
 const DESIGN = 800; // px, matches .lift in the stylesheet
 
 /** Plays only on screen. */

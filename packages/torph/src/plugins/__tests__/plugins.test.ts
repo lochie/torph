@@ -797,8 +797,17 @@ describe("lookalike", () => {
 });
 
 describe("mask", () => {
+  it("slides flat by default, with no lens or tip", () => {
+    const { morph } = mount({ plugins: [mask()] });
+    morph.update("Ship it");
+    const calls = animations(() => morph.update("Ship faster"));
+    const slides = calls.filter((c) => c.frames.includes("translateY("));
+    expect(slides.length).toBeGreaterThan(0);
+    expect(calls.some((c) => /perspective|rotate/.test(c.frames))).toBe(false);
+  });
+
   it("rises what arrives inside a still mask, and leaves what stays", () => {
-    const { element, morph } = mount({ plugins: [mask()] });
+    const { element, morph } = mount({ plugins: [mask({ tilt: 45 })] });
     morph.update("one two\nthree");
     const calls = animations(() => morph.update("one six\nthree"));
     expect(element.querySelectorAll("[torph-slot]").length).toBeGreaterThan(0);
@@ -815,7 +824,7 @@ describe("mask", () => {
   });
 
   it("splits as torph does, so a word keeps the letters it shares", () => {
-    const { morph } = mount({ plugins: [mask()] });
+    const { morph } = mount({ plugins: [mask({ tilt: 45 })] });
     morph.update("Ship it Tuesday");
     const calls = animations(() => morph.update("Ship it Thursday"));
     const risen = calls
@@ -827,7 +836,7 @@ describe("mask", () => {
   });
 
   it("drops in from above when the figure goes down, under from: auto", () => {
-    const { morph } = mount({ plugins: [mask({ from: "auto" })] });
+    const { morph } = mount({ plugins: [mask({ tilt: 45, from: "auto" })] });
     morph.update("Step 3 · Payment");
     const back = animations(() => morph.update("Step 2 · Details"));
     expect(
@@ -852,6 +861,7 @@ describe("mask", () => {
     const { morph } = mount({
       plugins: [
         mask({
+          tilt: 45,
           from: ({ to }) => {
             asked.push(to);
             return side;
@@ -873,7 +883,7 @@ describe("mask", () => {
   });
 
   it("comes in sideways inside a mask clipped at the box's sides too", () => {
-    const { morph } = mount({ plugins: [mask({ from: "right" })] });
+    const { morph } = mount({ plugins: [mask({ tilt: 45, from: "right" })] });
     morph.update("Monday");
     const calls = animations(() => morph.update("Friday"));
     expect(calls.some((c) => c.frames.includes("translateX(calc(100%"))).toBe(
@@ -883,7 +893,7 @@ describe("mask", () => {
   });
 
   it("staggers whole lines under cascade: line", () => {
-    const { morph } = mount({ plugins: [mask({ cascade: "line" })] });
+    const { morph } = mount({ plugins: [mask({ tilt: 45, cascade: "line" })] });
     morph.update("a\nb");
     const calls = animations(() => morph.update("x\ny"));
     const delays = calls
@@ -893,7 +903,7 @@ describe("mask", () => {
   });
 
   it("moves old and new together with no head start", () => {
-    const { morph } = mount({ plugins: [mask({ clear: 0 })] });
+    const { morph } = mount({ plugins: [mask({ tilt: 45, clear: 0 })] });
     morph.update("one");
     const calls = animations(() => morph.update("two"));
     const arrive = calls.filter((c) => c.frames.includes("rotateX(-45deg)"));
@@ -943,15 +953,9 @@ describe("ticker", () => {
     const { morph } = mount({ plugins: [ticker()] });
     morph.update("Syncing");
     const calls = animations(() => morph.update("Synced"));
-    const moves = calls.filter((c) => c.frames.includes("perspective"));
+    const moves = calls.filter((c) => c.frames.includes("translateY("));
     expect(moves.length).toBeGreaterThan(0);
-    expect(
-      moves.every(
-        (c) =>
-          c.frames.includes("rotateX(0deg)") ||
-          c.frames.includes("rotateX(-0deg)"),
-      ),
-    ).toBe(true);
+    expect(calls.some((c) => /perspective|rotate/.test(c.frames))).toBe(false);
     expect(moves.every((c) => !c.options.delay)).toBe(true);
   });
 });

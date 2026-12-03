@@ -125,7 +125,7 @@ const Demo = () => {
               {origin}
             </TextMorph>
             <svg viewBox="0 0 24 24" className={styles.plane}>
-              <path d="M2 13l8-1 5-8h2l-2 8 5 .5 2-2.5h1.5L22 13l1.5 2.5H22l-2-2.5-5 .5 2 8h-2l-5-8-8-1z" />
+              <path d="M21.5 10.75C22.33 10.75 23 11.31 23 12s-.67 1.25-1.5 1.25H14.5L9.75 21h-2l2.5-7.75h-5l-2 2.75H1.75l1-3.25v-1.5l-1-3.25h1.5l2 2.75h5L7.75 3h2l4.75 7.75z" />
             </svg>
             <span>{DESTINATION}</span>
           </div>

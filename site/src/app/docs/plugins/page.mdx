@@ -18,12 +18,11 @@ import { mask } from "torph/plugins/mask";
 
 ## torph's own look
 
-With no `plugins` option, torph runs `classic()`, its own look as one plugin. It's made of four parts:
+With no `plugins` option, torph runs `classic()`, its own look as one plugin. It's made of three parts:
 
 - `numbers()` rolls figures by place value.
 - `groups()` moves a long run of replaced text as one piece.
 - `fade()` fades text in as it arrives and out as it leaves.
-- `scale()` adds the slight shrink as it does.
 
 Every plugin here builds on `classic()`, and changes only what it's about: `mask()` still rolls figures. Set `plugins` and your list replaces the default, so a plugin you write starts from the bare engine unless it [extends the default look](/docs/writing-plugins#extending-the-default-look).
 
@@ -46,13 +45,13 @@ List several and they run in order: the first plugin with a hook for a piece of 
 To drop part of the default look, list the parts you want:
 
 ```tsx
-import { fade, groups, numbers, scale } from "torph";
+import { classic, fade, groups, scale } from "torph";
 
-plugins={[groups(), fade(), scale()]}   // no number rolling
-plugins={[numbers(), groups(), fade()]} // no shrink
+plugins={[groups(), fade()]}            // no number rolling
+plugins={[classic(), scale()]}          // plus a slight grow as text arrives
 ```
 
-`scale()` scales whatever moves the text, a plugin's motion included. Leave it out when a plugin scales text itself.
+`scale()` scales whatever moves the text, a plugin's motion included. In Chrome, text that scales is drawn a touch softer until it rests.
 
 `plugins={[]}` is the engine on its own: staying text still slides, arriving text appears and leaving text disappears.
 

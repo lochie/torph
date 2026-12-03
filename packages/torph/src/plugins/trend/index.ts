@@ -33,7 +33,6 @@ export function trend({
     idle: null,
     // Alongside whatever moves the box, so the numbers' own slide still runs.
     decorate: {
-      ...classic().decorate,
       "*": {
         enter: (box, { state, duration }) =>
           state

@@ -1,8 +1,8 @@
 import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
-// Fitted to the reference numeric-text effect: 1.5% overshoot, settled in about half a second.
-const SPRING = { stiffness: 265, damping: 26 };
+// Critically damped: letters overshooting their place drew a visible snap as they came to rest.
+const SPRING = { stiffness: 265, damping: 32.6 };
 
 export type BlurOptions = {
   /** How out of focus a letter is as it arrives and leaves, as a CSS length. */
@@ -23,8 +23,9 @@ export function blur({
   // Spread over at most 30% of the duration, however many letters move on that side.
   const delay = (index: number, count: number, duration: number) =>
     index * Math.min(stagger, 0.3 / Math.max(1, count - 1)) * duration;
+  // No scale or rotate: Chrome draws a letter that does either from a bitmap until it rests, then sharpens it.
   const away = (x: number, y: number, side: "+" | "-") =>
-    `translate(${x}px, calc(${y}px ${side} ${rise})) scale(0.6) rotate(2deg)`;
+    `translate(${x}px, calc(${y}px ${side} ${rise}))`;
 
   return {
     ...classic(),
@@ -46,11 +47,8 @@ export function blur({
             box,
             [
               {
-                transform: away(
-                  delta.x + (from?.tx ?? 0),
-                  delta.y + (from?.ty ?? 0),
-                  "+",
-                ),
+                // Straight up into its own place, not in from beside it; only an interrupted one carries on from where it was.
+                transform: away(from?.tx ?? 0, delta.y + (from?.ty ?? 0), "+"),
                 filter,
                 opacity: 0,
               },
@@ -68,7 +66,8 @@ export function blur({
           animate(
             box,
             {
-              transform: away(delta.x, delta.y, "-"),
+              // Straight up from where it was: it doesn't drift sideways as the line closes up.
+              transform: away(0, delta.y, "-"),
               filter,
               opacity: 0,
               offset: 1,

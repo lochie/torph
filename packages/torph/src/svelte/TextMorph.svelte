@@ -15,6 +15,7 @@
     duration = undefined,
     ease = undefined,
     debug = DEFAULT_TEXT_MORPH_OPTIONS.debug,
+    willChange = undefined,
     disabled = DEFAULT_TEXT_MORPH_OPTIONS.disabled,
     respectReducedMotion = DEFAULT_TEXT_MORPH_OPTIONS.respectReducedMotion,
     onAnimationStart = undefined,
@@ -29,7 +30,7 @@
   const controller = new MorphController();
 
   const options = $derived({
-    locale, duration, ease, debug,
+    locale, duration, ease, debug, willChange,
     disabled, respectReducedMotion, plugins,
     onAnimationStart, onAnimationComplete, onAnimationCancel,
   });

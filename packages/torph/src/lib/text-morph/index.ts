@@ -66,8 +66,10 @@ import { addStyles, removeStyles } from "../utils/styles";
 import {
   ATTR_ROOT,
   ATTR_DEBUG,
+  ATTR_WILL_CHANGE,
   ATTR_EXITING,
   ATTR_LINGER,
+  ATTR_MOVING,
   ATTR_ID,
   ATTR_KIND,
   VAR_INK_BOTTOM,
@@ -172,6 +174,29 @@ export const DEFAULT_TEXT_MORPH_OPTIONS = {
 
 const STILL = 0.1; // px — a box that moved less keeps its running animation rather than a new one, which is garbage on every update
 const PROBE = 100; // px — a known layout length, to read an ancestor transform off the screen.
+
+const lifts = new WeakMap<HTMLElement, Motion>();
+
+/** Marks a box as moving until its motion settles, unless a later morph has moved it again by then. */
+function lift(box: HTMLElement, motion: Motion) {
+  if (!motion || (Array.isArray(motion) && motion.length === 0)) return;
+  lifts.set(box, motion);
+  box.setAttribute(ATTR_MOVING, "");
+  const done = Array.isArray(motion)
+    ? Promise.allSettled(motion.map((a) => a.finished))
+    : motion.catch(() => {});
+  done.then(() => {
+    if (lifts.get(box) !== motion) return;
+    lifts.delete(box);
+    box.removeAttribute(ATTR_MOVING);
+  });
+}
+
+/** What the boxes draw with the value's own spaces: a font kerns against " ", but not against a box's no-break space. */
+const spaced = (drawn: string, value: string) =>
+  drawn.length === value.length
+    ? drawn.replace(/\u00A0/g, (_, at: number) => value[at]!)
+    : drawn.replace(/\u00A0/g, " ");
 
 /** The value as text, one node per line — empty ones included, so a line index finds its node. */
 function textOf(value: string): HTMLElement {
@@ -597,6 +622,8 @@ export class TextMorph {
 
     this.element.setAttribute(ATTR_ROOT, "");
     if (this.options.debug) this.element.setAttribute(ATTR_DEBUG, "");
+    if (this.options.willChange)
+      this.element.setAttribute(ATTR_WILL_CHANGE, "");
     // A box per letter has no direction of its own, so the root's orders them; it comes from the text.
     this.ownsDir = !this.element.hasAttribute("dir");
     addStyles(this.plugins.flatMap((plugin) => plugin.css ?? []));
@@ -630,6 +657,7 @@ export class TextMorph {
       this.ownsDir = false;
     }
     this.element.removeAttribute(ATTR_DEBUG);
+    this.element.removeAttribute(ATTR_WILL_CHANGE);
     // An instance that never ran setup must not decrement the stylesheet refcount.
     if (this.hasSetup) {
       this.hasSetup = false;
@@ -639,11 +667,7 @@ export class TextMorph {
 
   private isDisabled(): boolean {
     return Boolean(
-      this.options.disabled ||
-        this.reducedMotion?.prefersReducedMotion ||
-        // A hidden tab draws no frames, so exits never finish and pile up in the DOM.
-        (typeof document !== "undefined" &&
-          document.visibilityState === "hidden"),
+      this.options.disabled || this.reducedMotion?.prefersReducedMotion,
     );
   }
 
@@ -722,6 +746,19 @@ export class TextMorph {
         this.isInitialRender = true;
       }
       return;
+    }
+
+    // A hidden tab draws no frames, so exits would never finish: drawn at rest as at first,
+    // which keeps the segments, so the first change once it's back still morphs.
+    if (
+      typeof document !== "undefined" &&
+      document.visibilityState === "hidden"
+    ) {
+      this.generation++;
+      this.morphing = false;
+      clearContainerTransition(this.element);
+      this.abort?.abort();
+      this.isInitialRender = true;
     }
 
     this.setup();
@@ -879,7 +916,7 @@ export class TextMorph {
     if (!oldSize) {
       yield;
       this.syncText(value);
-      this.rest(drawn);
+      this.rest(spaced(drawn, value));
       this.previousSegments = diffed;
       this.renderedSegments = diffed;
       this.runParts = new Map();
@@ -942,7 +979,7 @@ export class TextMorph {
     }
     this.syncText(value);
     // Out of flow and unseen: the new value laid out by the browser, for the boxes to match.
-    const twin = textOf(drawn);
+    const twin = textOf(spaced(drawn, value));
     twin.style.cssText =
       "position: absolute; left: 0; top: 0; visibility: hidden";
     element.append(twin);
@@ -1112,10 +1149,10 @@ export class TextMorph {
         index,
         scene,
         // Unhandled, it just goes: when the line closes up if it lingers, else now.
-        () =>
-          child.hasAttribute(ATTR_LINGER)
-            ? this.spent.add(child)
-            : child.remove(),
+        () => {
+          if (child.hasAttribute(ATTR_LINGER)) this.spent.add(child);
+          else child.remove();
+        },
       );
     });
 
@@ -1449,7 +1486,7 @@ export class TextMorph {
     delta: { x: number; y: number },
     index: number,
     scene: Scene,
-    fallback: () => void,
+    fallback: () => Motion,
     from?: AnimationState,
     moverFrom?: AnimationState,
   ) {
@@ -1485,17 +1522,17 @@ export class TextMorph {
       replacedBy: name === "exit" ? scene.pairs.get(box) : undefined,
     };
     const found = this.hook(kind, name);
+    let motion: Motion;
     if (found) {
       const [plugin, hook, section] = found;
       const ctx = { ...base, state: scene.states.get(plugin) };
-      this.wait(
-        this.guard(() => hook(box, ctx), plugin, section, kind, name),
-        name === "exit" ? [box] : undefined,
-      );
+      motion = this.guard(() => hook(box, ctx), plugin, section, kind, name);
+      this.wait(motion, name === "exit" ? [box] : undefined);
     } else {
-      fallback();
+      motion = fallback();
     }
     this.decorate(name, kind, box, scene, base);
+    lift(box, motion);
   }
 
   /** With `debug` on and `torph/debug` enabled, a hook that reads layout is named in a warning. */
@@ -1660,7 +1697,7 @@ export class TextMorph {
         // Unhandled, an arriving box just appears; a staying one still slides, or the line would jump.
         () =>
           isNew
-            ? cancelAnimations(child, previous.get(child))
+            ? void cancelAnimations(child, previous.get(child))
             : animateEnterOrPersist(child, {
                 previous: previous.get(child),
                 deltaX,

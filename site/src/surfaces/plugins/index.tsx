@@ -37,7 +37,6 @@ import { SharedAxisDemo } from "./sharedAxis";
 import { SlotDemo } from "./slot";
 import { DissolveDemo } from "./dissolve";
 import { RippleDemo } from "./ripple";
-import { Mix } from "./mix";
 import { ShowDefault } from "./compare";
 import { GROUPS, type PluginName } from "./catalog";
 import { Showcase } from "./showcase";
@@ -220,28 +219,6 @@ export const Plugins = ({
 
       <Showcase />
 
-      <nav className={styles.index} aria-label="Plugins">
-        {GROUPS.map((group) => (
-          <div key={group.id} className={styles.indexGroup}>
-            <a href={`#${group.id}`} className={styles.indexTitle}>
-              {group.title}
-            </a>
-            <div className={styles.indexNames}>
-              {group.plugins.map(({ name }) => (
-                <a key={name} href={`#${name}`} className={styles.indexName}>
-                  {name}
-                </a>
-              ))}
-            </div>
-          </div>
-        ))}
-        <div className={styles.indexGroup}>
-          <a href="#mix" className={styles.indexTitle}>
-            Mix them
-          </a>
-        </div>
-      </nav>
-
       {GROUPS.map((group) => (
         <section key={group.id} id={group.id} className={styles.section}>
           <div className={styles.sectionHead}>
@@ -261,14 +238,6 @@ export const Plugins = ({
           </div>
         </section>
       ))}
-
-      <section id="mix" className={styles.mix}>
-        <h2 className={styles.heading}>Mix them</h2>
-        <p className={styles.summary}>
-          Any of them together, on your own text.
-        </p>
-        <Mix />
-      </section>
 
       <Footer />
     </div>

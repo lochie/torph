@@ -59,7 +59,7 @@ const Demo = () => {
   const duration = useBeats(0.9);
   return (
     <div className={`${styles.card} ${styles.weather}`}>
-      <div className={styles.city}>Wellington</div>
+      <div className={styles.city}>Melbourne</div>
       <TextMorph className={styles.temp} plugins={FIGURE} duration={duration}>
         {temp}
       </TextMorph>

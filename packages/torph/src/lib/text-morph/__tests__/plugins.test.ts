@@ -5,7 +5,7 @@ import { TextMorph } from "../index";
 import { MorphController } from "../controller";
 import type { TorphPlugin } from "../plugin";
 import type { TextMorphOptions } from "../types";
-import { ATTR_EXITING, ATTR_SLOT } from "../../utils/constants";
+import { ATTR_EXITING, ATTR_MOVING, ATTR_SLOT } from "../../utils/constants";
 
 // As in engine.test.ts: happy-dom rejects a cancelled animation's `finished` for real.
 beforeAll(() => {
@@ -337,6 +337,29 @@ describe("a plugin's ease", () => {
 });
 
 describe("what a hook knows about the rest of the morph", () => {
+  it("marks a box as moving only until its own motion settles", async () => {
+    let settle!: () => void;
+    const plugin: TorphPlugin = {
+      name: "slow",
+      animate: {
+        text: {
+          enter: () => new Promise<void>((resolve) => (settle = resolve)),
+        },
+      },
+    };
+    const { element, morph } = mount({ plugins: [plugin] });
+    morph.update("a");
+    morph.update("a b");
+    const moving = () =>
+      Array.from(element.querySelectorAll(`[${ATTR_MOVING}]`), (box) =>
+        box.textContent?.trim(),
+      ).filter(Boolean);
+    expect(moving()).toEqual(["b"]);
+    settle();
+    await wait(0);
+    expect(moving()).toEqual([]);
+  });
+
   it("gets the line's height unrounded, so a hook travelling several lines lands where the text rests", () => {
     const heights: number[] = [];
     const plugin: TorphPlugin = {
