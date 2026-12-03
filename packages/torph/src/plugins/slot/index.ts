@@ -2,7 +2,7 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type SlotOptions = {
-  /** Which way text rolls through the window. */
+  /** Which way text rolls. */
   direction?: "up" | "down";
 };
 

@@ -3,7 +3,7 @@ import type { TorphPlugin } from "../../lib/text-morph/plugin";
 import { idlePlace, placeOf, readPlace, type Place } from "../place";
 
 export type RippleOptions = {
-  /** The most each letter waits after the one nearer the change, as a share of the duration. */
+  /** Most delay per letter out from the change, as a share of the duration. */
   spread?: number;
 };
 

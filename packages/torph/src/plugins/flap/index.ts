@@ -2,9 +2,9 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type FlapOptions = {
-  /** The drum each flap turns through, in order. */
+  /** The drum each flap turns through. */
   glyphs?: string;
-  /** The most flips a letter makes, however far round the drum it has to go. */
+  /** Most flips a letter makes. */
   flips?: number;
 };
 

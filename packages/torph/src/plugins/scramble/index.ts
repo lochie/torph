@@ -2,11 +2,11 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type ScrambleOptions = {
-  /** Drawn from while a letter scrambles. */
+  /** Characters to scramble through. */
   glyphs?: string;
-  /** How often the glyphs change, in ms. */
+  /** How often they change, in ms. */
   rate?: number;
-  /** Each letter's start after the one before, as a share of the duration. */
+  /** Delay between letters, as a share of the duration. */
   stagger?: number;
 };
 

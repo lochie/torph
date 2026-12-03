@@ -20,9 +20,9 @@ function figure(text: string) {
 }
 
 export type CountupOptions = {
-  /** How long the count takes, in ms. */
+  /** Length of the count, in ms. */
   time?: number;
-  /** How many values it passes through on the way. */
+  /** Values passed through on the way. */
   steps?: number;
 };
 

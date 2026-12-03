@@ -25,7 +25,7 @@ function formatValue(value: number): string {
   return "$" + value.toLocaleString("en-US");
 }
 
-export const ChartPlayground = () => {
+export const ChartTestbench = () => {
   const [activeIndex, setActiveIndex] = React.useState(DATA.length - 1);
 
   return (

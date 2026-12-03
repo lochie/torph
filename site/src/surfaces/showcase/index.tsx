@@ -15,20 +15,6 @@ const XLogo = () => (
   </svg>
 );
 
-/**
- * Pinned to a locale and to UTC so the server and the client agree on the
- * string. Left to the reader's locale it renders one way in the HTML and
- * another after hydration, which React counts as a mismatch.
- */
-const DATE = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-const formatDate = (date: string) => DATE.format(new Date(`${date}T00:00:00Z`));
-
 const ENTITY = /(https?:\/\/\S+|@\w{1,15})/g;
 
 /** `example.com/a/b/c` — no scheme, no trailing slash, elided when it runs on. */

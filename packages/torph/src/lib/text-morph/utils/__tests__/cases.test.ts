@@ -4,7 +4,7 @@ import { segmentText } from "../segment";
 import { diffSegments } from "../diff";
 
 // Cases live in `packages/test-cases` — adding one there adds it here and to
-// the playground.
+// the testbench.
 describe("shared test cases", () => {
   const torph = { segmentText, diffSegments };
 

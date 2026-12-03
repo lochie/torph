@@ -5,7 +5,7 @@ import styles from "./styles.module.scss";
 
 import React from "react";
 
-export const InputPlayground = () => {
+export const InputTestbench = () => {
   const [query, setQuery] = React.useState<number | undefined>(undefined);
   const [cursor, setCursor] = React.useState<number | undefined>();
   const inputRef = React.useRef<HTMLInputElement>(null);

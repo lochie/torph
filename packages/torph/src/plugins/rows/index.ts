@@ -2,7 +2,7 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { Segment, TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type RowsOptions = {
-  /** What a line is known by from one value to the next: the whole line, by default. */
+  /** What identifies a line between values. The whole line by default. */
   key?: (line: string) => string;
 };
 

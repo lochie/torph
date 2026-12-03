@@ -38,7 +38,7 @@ const stack = (set: Record<number, number>) => {
   return BANDS.map((_, i) => ({ ...striped, ...set })[i] ?? 0);
 };
 type Cover = {
-  sun: { x: number; y: number; size: number; color: string };
+  sun: { x: number; y: number; size: number };
   turn: number;
   stack: number[];
 };
@@ -56,7 +56,7 @@ const CUES: Cues<Track> = [
       title: "Rolling in the Digits",
       artist: "Odele",
       cover: {
-        sun: { x: 50, y: 62, size: 44, color: "#fff" },
+        sun: { x: 50, y: 62, size: 44 },
         turn: 0,
         // Sky down to the horizon, then sea.
         stack: stack({ [SKY]: 87, [SEA]: 63 }),
@@ -70,7 +70,7 @@ const CUES: Cues<Track> = [
       title: "Shape of Glyph",
       artist: "Ed Serif",
       cover: {
-        sun: { x: 30, y: 35, size: 28, color: "#fff" },
+        sun: { x: 30, y: 35, size: 28 },
         turn: -45,
         stack: stack({}),
       },
@@ -83,7 +83,7 @@ const CUES: Cues<Track> = [
       title: "Don't Stop Morphin'",
       artist: "Journey to the Baseline",
       cover: {
-        sun: { x: 70, y: 30, size: 32, color: "#fff" },
+        sun: { x: 70, y: 30, size: 32 },
         turn: 0,
         // The first stripe grows into the sky and the second into the sea, the mid grey between.
         stack: stack({ [DARK]: 80, [PEEK]: 15, [LIGHT]: 55 }),
@@ -150,7 +150,6 @@ const Demo = () => {
                 y: (cover.sun.y / 100) * side,
                 width: `${cover.sun.size}%`,
                 height: `${cover.sun.size}%`,
-                backgroundColor: cover.sun.color,
               }}
               transition={{
                 ...move,

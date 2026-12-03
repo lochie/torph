@@ -4,19 +4,19 @@ import { lineOf, type Lines } from "../line";
 import { went } from "../went";
 
 export type MaskOptions = {
-  /** How far text tips back as it comes in, in degrees; 0, the default, slides it flat. */
+  /** How far text tips back, in degrees; 0 slides flat. */
   tilt?: number;
-  /** Each word's start after the one before, as a share of the duration. */
+  /** Delay between words, as a share of the duration. */
   stagger?: number;
-  /** What the stagger steps by: each word, or each line, the whole line rising together. */
+  /** Stagger by word, or by line. */
   cascade?: "word" | "line";
-  /** A mask per letter, rather than per word. */
+  /** A mask per letter, not per word. */
   letters?: boolean;
-  /** Where new text comes in from. `"auto"` rises for a higher figure and drops for a lower one; a function picks per morph. */
+  /** Where new text comes in from. `"auto"` follows the figure; a function picks per morph. */
   from?: Side | "auto" | ((change: { from: string; to: string }) => Side);
-  /** New text overshoots its place a little, and settles back. */
+  /** New text overshoots, then settles. */
   bounce?: boolean;
-  /** The share of the duration old text has to leave before new text follows; 0 moves them together. */
+  /** Share of the duration old text leaves first; 0 moves both together. */
   clear?: number;
 };
 

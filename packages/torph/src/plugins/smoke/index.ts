@@ -2,7 +2,7 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type SmokeOptions = {
-  /** How far leaving text rises before it's gone, in em. */
+  /** How far leaving text rises, in em. */
   rise?: number;
 };
 

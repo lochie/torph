@@ -86,7 +86,7 @@ function value(text: string) {
 }
 
 export type OdometerOptions = {
-  /** `"auto"` turns with the value, up as it rises and down as it falls; or always `"up"` or `"down"`. */
+  /** `"auto"` turns with the value; or always `"up"` or `"down"`. */
   trend?: Trend;
 };
 

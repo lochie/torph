@@ -52,7 +52,6 @@
 }
 
 .sectionTitle {
-  font-family: var(--font-mono);
   font-size: 0.6875rem;
   color: var(--color-muted);
 }
@@ -78,7 +77,7 @@
 .prose {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
   min-width: 0;
   max-width: 40rem;
   font-size: 0.875rem;
@@ -104,12 +103,10 @@
   }
 
   h2 {
-    margin-top: 1.5rem;
     font-size: 1rem;
   }
 
   h3 {
-    margin-top: 0.75rem;
     font-size: 0.875rem;
   }
 
@@ -159,11 +156,13 @@
   }
 
   table {
-    display: block;
     width: 100%;
-    overflow-x: auto;
     border-collapse: collapse;
     font-size: 0.8125rem;
+  }
+
+  td code {
+    white-space: nowrap;
   }
 
   th,
@@ -196,6 +195,17 @@
   }
 }
 
+// The other pages' column, inside the docs' wider one: the header doesn't jump between pages.
+.headerRow {
+  align-self: center;
+  width: 100%;
+  max-width: 38rem;
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
 .demo {
   position: relative;
   display: flex;
@@ -206,13 +216,30 @@
   overflow: hidden;
 }
 
+// Two to a row, the hairline between them the gap.
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+
+  > .stage {
+    border-top: 0;
+    background: #131313;
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .stage {
   position: relative;
   display: flex;
   align-items: center;
   width: 100%;
   min-height: 7rem;
-  padding: 1.75rem 1.25rem;
+  padding: 1.75rem 1.25rem 2rem;
   text-align: left;
   cursor: pointer;
   user-select: none;
@@ -248,6 +275,12 @@
 .hint {
   right: 1.25rem;
   pointer-events: none;
+
+  // In a grid the bottom corner is the last cell's caption line.
+  .grid > & {
+    top: 0.625rem;
+    bottom: auto;
+  }
 }
 
 .pager {
@@ -281,11 +314,14 @@ $settle: cubic-bezier(0.22, 1, 0.36, 1);
 .accordion {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--border);
 }
 
 .item {
   border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
 }
 
 .prose h3.itemHead {
@@ -298,7 +334,7 @@ $settle: cubic-bezier(0.22, 1, 0.36, 1);
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
-  padding: 0.875rem 0;
+  padding: 0 0 0.875rem 0;
   font: inherit;
   font-weight: 500;
   color: #fff;
@@ -353,6 +389,10 @@ $settle: cubic-bezier(0.22, 1, 0.36, 1);
   [data-open] > & {
     grid-template-rows: 1fr;
     transition-duration: 300ms;
+  }
+
+  p {
+    padding: 0 0 0.5rem;
   }
 }
 

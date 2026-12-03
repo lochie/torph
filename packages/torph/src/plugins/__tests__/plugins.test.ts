@@ -13,8 +13,8 @@ import { typewriter } from "../typewriter";
 import { tokens } from "../tokens";
 import { odometer } from "../odometer";
 import { wave } from "../wave";
+import { inflate } from "../inflate";
 import { caseless } from "../caseless";
-import { stack } from "../stack";
 import { squash } from "../squash";
 import { redline } from "../redline";
 import { countup } from "../countup";
@@ -32,11 +32,6 @@ import { stamp } from "../stamp";
 import { roll } from "../roll";
 import { lookalike } from "../lookalike";
 import { mask } from "../mask";
-import { fadeUp } from "../fadeUp";
-import { cascade } from "../cascade";
-import { ticker } from "../ticker";
-import { fadeThrough } from "../fadeThrough";
-import { sharedAxis } from "../sharedAxis";
 
 // As in engine.test.ts: happy-dom rejects a cancelled animation's `finished` for real.
 beforeAll(() => {
@@ -436,6 +431,26 @@ describe("wave", () => {
   });
 });
 
+describe("inflate", () => {
+  it("inflates letters in one after another, and pops old ones away at once", () => {
+    const { morph } = mount({ plugins: [inflate()] });
+    morph.update("ab");
+    const calls = animations(() => morph.update("cd"));
+    const grows = calls.filter((c) =>
+      c.frames.includes('"scale":"0","opacity":0}'),
+    );
+    const pops = calls.filter((c) =>
+      c.frames.includes('"scale":"0","opacity":0,"offset":1'),
+    );
+    expect(grows.length).toBe(2);
+    expect(grows[1]!.options.delay).toBeGreaterThan(
+      grows[0]!.options.delay ?? 0,
+    );
+    expect(pops.length).toBe(2);
+    expect(pops.every((c) => !c.options.delay)).toBe(true);
+  });
+});
+
 describe("caseless", () => {
   it("keeps every letter when a word changes case", () => {
     const { element, morph } = mount({ plugins: [caseless()] });
@@ -447,18 +462,6 @@ describe("caseless", () => {
         .join(""),
     ).toBe("Hello\u00A0World");
     expect(element.querySelectorAll("[torph-exiting]").length).toBe(0);
-  });
-});
-
-describe("stack", () => {
-  it("draws the value as one card, swapped whole", () => {
-    const { element, morph } = mount({ plugins: [stack()] });
-    morph.update("Uploading 3 files");
-    const first = boxes(element);
-    morph.update("Uploaded");
-    expect(first.length).toBe(1);
-    expect(boxes(element).map((b) => b.textContent)).toEqual(["Uploaded"]);
-    expect(first[0]!.hasAttribute("torph-exiting")).toBe(true);
   });
 });
 
@@ -914,81 +917,6 @@ describe("mask", () => {
   });
 });
 
-describe("fadeUp", () => {
-  it("fades new text up in turn, and old text out at once", () => {
-    const { morph } = mount({ plugins: [fadeUp()] });
-    morph.update("Welcome");
-    const calls = animations(() => morph.update("Good to see you"));
-    const rises = calls.filter((c) => c.frames.includes("+ 0.35em"));
-    expect(rises.length).toBeGreaterThan(1);
-    expect(rises.at(-1)!.options.delay).toBeGreaterThan(
-      rises[0]!.options.delay ?? 0,
-    );
-    expect(
-      calls
-        .filter((c) => c.frames.includes('"opacity":0,"offset":1'))
-        .every((c) => !c.options.delay),
-    ).toBe(true);
-  });
-});
-
-describe("cascade", () => {
-  it("starts each line after the one above", () => {
-    const { morph } = mount({ plugins: [cascade()] });
-    morph.update("a\nb\nc");
-    const calls = animations(() => morph.update("x\ny\nz"));
-    const delays = calls
-      .filter((c) => c.frames.includes("+ 0.35em"))
-      .map((c) => [c.box.textContent, c.options.delay ?? 0]);
-    expect(delays).toEqual([
-      ["x", 0],
-      ["y", 0.15 * 40],
-      ["z", 0.3 * 40],
-    ]);
-  });
-});
-
-describe("ticker", () => {
-  it("is mask with nothing tipped or held back", () => {
-    const { morph } = mount({ plugins: [ticker()] });
-    morph.update("Syncing");
-    const calls = animations(() => morph.update("Synced"));
-    const moves = calls.filter((c) => c.frames.includes("translateY("));
-    expect(moves.length).toBeGreaterThan(0);
-    expect(calls.some((c) => /perspective|rotate/.test(c.frames))).toBe(false);
-    expect(moves.every((c) => !c.options.delay)).toBe(true);
-  });
-});
-
-describe("fadeThrough", () => {
-  it("fades the old out before the new grows in", () => {
-    const { morph } = mount({ plugins: [fadeThrough()] });
-    morph.update("Inbox");
-    const calls = animations(() => morph.update("Drafts"));
-    const grow = calls.find((c) => c.frames.includes("scale(0.92)"));
-    expect(grow?.options.delay).toBeCloseTo(0.35 * 40);
-  });
-});
-
-describe("sharedAxis", () => {
-  it("goes forward with the figure, and back against it", () => {
-    const { morph } = mount({ plugins: [sharedAxis()] });
-    morph.update("Step 1 · Account");
-    const forward = animations(() => morph.update("Step 2 · Profile"));
-    expect(
-      forward.some(
-        (c) => c.frames.includes("* 1)") && c.frames.includes('"opacity":0'),
-      ),
-    ).toBe(true);
-    const back = animations(() => morph.update("Step 1 · Account"));
-    expect(
-      back.some(
-        (c) => c.frames.includes("* -1)") && c.frames.includes('"opacity":0'),
-      ),
-    ).toBe(true);
-  });
-});
-
 describe("at rest", () => {
   const all = {
     blur,
@@ -1000,7 +928,6 @@ describe("at rest", () => {
     odometer,
     wave,
     caseless,
-    stack,
     squash,
     redline,
     countup,
@@ -1018,11 +945,6 @@ describe("at rest", () => {
     roll,
     lookalike,
     mask,
-    fadeUp,
-    cascade,
-    ticker,
-    fadeThrough,
-    sharedAxis,
   };
   for (const [name, make] of Object.entries(all)) {
     it(`${name} settles to the value as plain text`, async () => {

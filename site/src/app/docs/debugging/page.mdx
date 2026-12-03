@@ -1,3 +1,5 @@
+import { DebugDemo } from "@/surfaces/docs";
+
 export const metadata = {
   title: "Debugging • Torph",
   description: "See the boxes torph moves, and catch plugin hooks that read layout or never run.",
@@ -10,6 +12,8 @@ Set `debug` on a component to see the boxes torph moves while it morphs.
 ```tsx
 <TextMorph debug>{text}</TextMorph>
 ```
+
+<DebugDemo />
 
 ## Checking plugins
 
@@ -30,5 +34,3 @@ It also checks the plugin list, once per warning:
 - A plugin whose motion never runs, because one in front of it moves the same text.
 - A plugin that claims words of its own but keeps `classic()`'s `touches` and `token`.
 - A figure nothing rolls, when no plugin in the list builds on `classic()` or handles numbers.
-
-The checks live in their own import, so they cost nothing unless you load them.

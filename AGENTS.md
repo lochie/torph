@@ -7,10 +7,10 @@ torph is a dependency-free animated text component. pnpm workspace, published fr
 | Path                                                 | What                                                                                  |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | [packages/torph/](packages/torph/)                   | The library. Core engine + React / Vue / Svelte wrappers. The only published package. |
-| [packages/test-cases/](packages/test-cases/)         | Shared morph corpus. Consumed by vitest _and_ the site playground.                    |
+| [packages/test-cases/](packages/test-cases/)         | Shared morph corpus. Consumed by vitest _and_ the site testbench.                     |
 | [site/](site/)                                       | Next.js docs site — torph.lochie.me.                                                  |
 | [apps/](apps/)                                       | One integration example per framework. Not published, ignored by changesets.          |
-| [scripts/bundle-sizes.mjs](scripts/bundle-sizes.mjs) | Measures dist gzip sizes into the playground. Runs in `site:build`.                   |
+| [scripts/bundle-sizes.mjs](scripts/bundle-sizes.mjs) | Measures dist gzip sizes into the testbench. Runs in `site:build`.                    |
 
 ## Commands
 
@@ -82,12 +82,12 @@ happy-dom has **no layout** — every rect is zero. Assert intent (a transform w
 
 ### Test cases
 
-[packages/test-cases/](packages/test-cases/) holds the morph corpus and its verifiers. The torph API is _injected_ rather than imported so one definition runs twice: vitest passes the source functions, the site playground passes the bundled ones. A case added to `cases.ts` / `number-cases.ts` shows up in both.
+[packages/test-cases/](packages/test-cases/) holds the morph corpus and its verifiers. The torph API is _injected_ rather than imported so one definition runs twice: vitest passes the source functions, the site testbench passes the bundled ones. A case added to `cases.ts` / `number-cases.ts` shows up in both.
 
 ## Site
 
 - `app/` — routes only. Thin; a page composes a surface.
-- `surfaces/` — one folder per page (`homepage/`, `playground/`). A demo lives in a subfolder of the surface that shows it — `homepage/examples/`, `playground/input-demo/`. There is no shared demo folder; the second page to want a demo is what earns one.
+- `surfaces/` — one folder per page (`homepage/`, `testbench/`). A demo lives in a subfolder of the surface that shows it — `homepage/examples/`, `testbench/input-demo/`. There is no shared demo folder; the second page to want a demo is what earns one.
 - `components/` — reusable UI, `index.tsx` + `styles.module.scss` per folder.
 - SCSS modules. The shared palette and fonts are CSS custom properties in [styles/modules/variables.scss](site/src/styles/modules/variables.scss) — use `var(--border)` etc. rather than re-picking a theme colour; one-off literals inline are fine.
 - `@/` aliases `site/src/`.

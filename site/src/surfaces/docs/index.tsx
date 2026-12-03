@@ -13,12 +13,16 @@ import styles from "./styles.module.scss";
 export { Accordion, Item } from "./accordion";
 
 export {
+  DebugDemo,
   EngineAloneDemo,
   ExtendDemo,
   HelloDemo,
+  LinesDemo,
+  NumberLooksDemo,
   NumbersDemo,
   OverrideDemo,
   PopDemo,
+  SpringDemo,
 } from "./examples";
 
 export const Code = ({ code }: { code: string }) => <CodeBlock code={code} />;
@@ -32,7 +36,9 @@ export const Docs = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        <Header />
+        <div className={styles.headerRow}>
+          <Header />
+        </div>
         <div className={styles.layout}>
           <nav className={styles.sidebar} aria-label="Docs">
             {SECTIONS.map((section) => (

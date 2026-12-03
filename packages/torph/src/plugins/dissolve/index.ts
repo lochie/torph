@@ -2,7 +2,7 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type DissolveOptions = {
-  /** How far apart the dots are at their sparsest, in em. */
+  /** Dot spacing at its sparsest, in em. */
   grain?: number;
 };
 

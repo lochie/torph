@@ -5,11 +5,11 @@ import type { TorphPlugin } from "../../lib/text-morph/plugin";
 const SPRING = { stiffness: 265, damping: 32.6 };
 
 export type BlurOptions = {
-  /** How out of focus a letter is as it arrives and leaves, as a CSS length. */
+  /** Blur on arrival and exit, as a CSS length. */
   amount?: string;
-  /** How far a letter rises as it arrives and leaves, as a CSS length. */
+  /** How far a letter rises, as a CSS length. */
   rise?: string;
-  /** Each letter's delay after the one before, as a share of the duration. */
+  /** Delay between letters, as a share of the duration. */
   stagger?: number;
 };
 

@@ -67,6 +67,11 @@
       "import": "./dist/plugins/odometer/index.mjs",
       "require": "./dist/plugins/odometer/index.js"
     },
+    "./plugins/inflate": {
+      "types": "./dist/plugins/inflate/index.d.ts",
+      "import": "./dist/plugins/inflate/index.mjs",
+      "require": "./dist/plugins/inflate/index.js"
+    },
     "./plugins/wave": {
       "types": "./dist/plugins/wave/index.d.ts",
       "import": "./dist/plugins/wave/index.mjs",
@@ -76,11 +81,6 @@
       "types": "./dist/plugins/caseless/index.d.ts",
       "import": "./dist/plugins/caseless/index.mjs",
       "require": "./dist/plugins/caseless/index.js"
-    },
-    "./plugins/stack": {
-      "types": "./dist/plugins/stack/index.d.ts",
-      "import": "./dist/plugins/stack/index.mjs",
-      "require": "./dist/plugins/stack/index.js"
     },
     "./plugins/squash": {
       "types": "./dist/plugins/squash/index.d.ts",
@@ -151,31 +151,6 @@
       "types": "./dist/plugins/mask/index.d.ts",
       "import": "./dist/plugins/mask/index.mjs",
       "require": "./dist/plugins/mask/index.js"
-    },
-    "./plugins/fadeUp": {
-      "types": "./dist/plugins/fadeUp/index.d.ts",
-      "import": "./dist/plugins/fadeUp/index.mjs",
-      "require": "./dist/plugins/fadeUp/index.js"
-    },
-    "./plugins/cascade": {
-      "types": "./dist/plugins/cascade/index.d.ts",
-      "import": "./dist/plugins/cascade/index.mjs",
-      "require": "./dist/plugins/cascade/index.js"
-    },
-    "./plugins/ticker": {
-      "types": "./dist/plugins/ticker/index.d.ts",
-      "import": "./dist/plugins/ticker/index.mjs",
-      "require": "./dist/plugins/ticker/index.js"
-    },
-    "./plugins/fadeThrough": {
-      "types": "./dist/plugins/fadeThrough/index.d.ts",
-      "import": "./dist/plugins/fadeThrough/index.mjs",
-      "require": "./dist/plugins/fadeThrough/index.js"
-    },
-    "./plugins/sharedAxis": {
-      "types": "./dist/plugins/sharedAxis/index.d.ts",
-      "import": "./dist/plugins/sharedAxis/index.mjs",
-      "require": "./dist/plugins/sharedAxis/index.js"
     },
     "./plugins/slot": {
       "types": "./dist/plugins/slot/index.d.ts",

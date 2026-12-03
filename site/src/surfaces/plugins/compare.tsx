@@ -4,8 +4,13 @@ import { TextMorph } from "torph/react";
 
 import styles from "./styles.module.scss";
 
-/** Set by the card's "vs default" toggle: every stage in it adds a row as torph draws it. */
-export const ShowDefault = React.createContext(false);
+/** The card's plugin, so a stage with no note of its own is labelled with it. */
+export const PluginName = React.createContext<string | null>(null);
+
+const useLabel = (note?: string) => {
+  const name = React.useContext(PluginName);
+  return note ?? (name && `${name}()`);
+};
 
 type Look = {
   plugins: readonly TorphPlugin[];
@@ -23,7 +28,6 @@ export const Rows = ({
   mono,
   code,
 }: Look & { value: string }) => {
-  const showDefault = React.useContext(ShowDefault);
   const morph = [
     styles.morph,
     (mono || code) && styles.mono,
@@ -36,14 +40,6 @@ export const Rows = ({
       <TextMorph className={morph} duration={duration} plugins={plugins}>
         {value}
       </TextMorph>
-      {showDefault && (
-        <span className={styles.default}>
-          <span className={styles.defaultTag}>default</span>
-          <TextMorph className={morph} duration={duration}>
-            {value}
-          </TextMorph>
-        </span>
-      )}
     </>
   );
 };
@@ -55,6 +51,7 @@ export const Compare = ({
   ...look
 }: Look & { values: string[]; note?: string }) => {
   const [index, setIndex] = React.useState(0);
+  const label = useLabel(note);
   return (
     <button
       type="button"
@@ -63,14 +60,22 @@ export const Compare = ({
       aria-label="Next value"
     >
       <Rows value={values[index]!} {...look} />
-      {note && <span className={styles.note}>{note}</span>}
+      {label && <span className={styles.note}>{label}</span>}
     </button>
   );
 };
 
 /** As `Compare`, for a value that changes by itself. */
-export const Live = ({ value, ...look }: Look & { value: string }) => (
-  <div className={styles.stage} data-live="">
-    <Rows value={value} {...look} />
-  </div>
-);
+export const Live = ({
+  value,
+  note,
+  ...look
+}: Look & { value: string; note?: string }) => {
+  const label = useLabel(note);
+  return (
+    <div className={styles.stage} data-live="">
+      <Rows value={value} {...look} />
+      {label && <span className={styles.note}>{label}</span>}
+    </div>
+  );
+};

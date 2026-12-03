@@ -3,7 +3,7 @@ import type { TorphPlugin } from "../../lib/text-morph/plugin";
 import { ghost, removeAfter } from "../ghost";
 
 export type ShatterOptions = {
-  /** How far the shards fly, in em. */
+  /** How far shards fly, in em. */
   spread?: number;
 };
 

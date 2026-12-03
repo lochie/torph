@@ -2,7 +2,10 @@ import styles from "./card.module.scss";
 
 import React from "react";
 import { TextMorph } from "torph/react";
+import { odometer } from "torph/plugins/odometer";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+
+const ROLL = [odometer()];
 
 // Climbs and dips, so the scrub has something to do at every place value.
 const DATA = [
@@ -86,6 +89,7 @@ export const ExampleChart = () => {
             mass: 1.2,
           }}
           className={styles.amount}
+          plugins={ROLL}
         >
           {`$${current.value.toLocaleString("en")}`}
         </TextMorph>

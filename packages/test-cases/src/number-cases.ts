@@ -9,8 +9,8 @@ import {
   verifyUniqueIds,
 } from "./number-verify";
 
-// Run by both the vitest suite in `packages/torph` and the playground at
-// `/playground`. Adding a case here adds it to both.
+// Run by both the vitest suite in `packages/torph` and the testbench at
+// `/testbench`. Adding a case here adds it to both.
 //
 // Every assertion is about *place*: which character of the new value came from
 // which character of the old one. A number reads as one continuous quantity

@@ -85,11 +85,11 @@ function byLine(value: string, previous: Segment[], id: () => string) {
 }
 
 export type RedlineOptions = {
-  /** How long removed text stays struck through in the line, as a multiple of the duration. */
+  /** How long removed text stays struck through, in durations. */
   linger?: number;
-  /** The colour of removed text and its strike. */
+  /** Colour of removed text. */
   removed?: string;
-  /** The colour of added text and its underline. */
+  /** Colour of added text. */
   added?: string;
 };
 

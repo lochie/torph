@@ -58,6 +58,42 @@ const Tile = ({ example }: { example: Example }) => {
   );
 };
 
+// The part of the frame a demo actually fills, so a frame elsewhere can crop the margin a tile keeps.
+const CONTENT = 660; // px
+
+/** One of the tiles' demos on its own, fitted to whatever box holds it: for the examples page. */
+export const ShowcaseFrame = ({ id }: { id: Example["id"] }) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const visible = useVisible(ref);
+  React.useEffect(() => {
+    const host = ref.current;
+    if (!host) return;
+    const observer = new ResizeObserver(() =>
+      host.style.setProperty(
+        "--fit",
+        `${Math.min(host.offsetWidth, host.offsetHeight) / CONTENT}`,
+      ),
+    );
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, []);
+  const example = EXAMPLES.find((e) => e.id === id)!;
+  const { Demo } = example;
+  return (
+    <div ref={ref} className={styles.frameHost}>
+      <div className={styles.lift} role="img" aria-label={example.title}>
+        <Timeline
+          className={styles.frame}
+          beats={example.beats}
+          playing={visible}
+        >
+          <Demo />
+        </Timeline>
+      </div>
+    </div>
+  );
+};
+
 export const Showcase = () => (
   <section className={styles.showcase} aria-label="Examples">
     <div className={styles.grid}>

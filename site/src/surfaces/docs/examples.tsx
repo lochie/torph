@@ -1,6 +1,9 @@
 import React from "react";
 import { classic, type TorphPlugin } from "torph";
 import { blur } from "torph/plugins/blur";
+import { countup } from "torph/plugins/countup";
+import { odometer } from "torph/plugins/odometer";
+import { trend } from "torph/plugins/trend";
 import { TextMorph } from "torph/react";
 
 import styles from "./styles.module.scss";
@@ -10,12 +13,14 @@ const Stage = ({
   plugins,
   duration,
   ease,
+  debug,
   note,
 }: {
   values: string[];
   plugins?: readonly TorphPlugin[];
   duration?: number;
-  ease?: string;
+  ease?: React.ComponentProps<typeof TextMorph>["ease"];
+  debug?: boolean;
   note?: string;
 }) => {
   const [index, setIndex] = React.useState(0);
@@ -31,6 +36,7 @@ const Stage = ({
         plugins={plugins}
         duration={duration}
         ease={ease}
+        debug={debug}
       >
         {values[index]!}
       </TextMorph>
@@ -39,8 +45,14 @@ const Stage = ({
   );
 };
 
-const Demo = ({ children }: { children: React.ReactNode }) => (
-  <div className={styles.demo}>
+const Demo = ({
+  children,
+  grid,
+}: {
+  children: React.ReactNode;
+  grid?: boolean;
+}) => (
+  <div className={grid ? `${styles.demo} ${styles.grid}` : styles.demo}>
     {children}
     <span className={styles.hint}>Click to change</span>
   </div>
@@ -58,21 +70,68 @@ export const NumbersDemo = () => (
   </Demo>
 );
 
+const FIGURES = ["$1,204.00", "$1,318.50", "$982.10", "$12,040.00"];
+const LOOKS = [
+  ["odometer", [odometer()]],
+  ["countup", [countup()]],
+  ["trend", [trend()]],
+  ["blur", [blur()]],
+] as const;
+
+export const NumberLooksDemo = () => (
+  <Demo grid>
+    {LOOKS.map(([name, plugins]) => (
+      <Stage
+        key={name}
+        values={FIGURES}
+        plugins={plugins}
+        note={`[${name}()]`}
+      />
+    ))}
+  </Demo>
+);
+
 const SHIP = ["Ship faster", "Ship smarter", "Ship it"];
 
-export const OverrideDemo = () => (
+export const DebugDemo = () => (
   <Demo>
-    <Stage values={SHIP} plugins={[blur()]} note="[blur()]" />
+    <Stage values={SHIP} debug note="debug" />
+  </Demo>
+);
+
+export const SpringDemo = () => (
+  <Demo grid>
+    <Stage values={SHIP} note="the default curve" />
     <Stage
       values={SHIP}
-      plugins={[{ ...blur(), letters: false }]}
-      note="[{ ...blur(), letters: false }]"
+      ease={{ stiffness: 200, damping: 20 }}
+      note="{ stiffness: 200, damping: 20 }"
     />
   </Demo>
 );
 
-export const EngineAloneDemo = () => (
+export const LinesDemo = () => (
   <Demo>
+    <Stage
+      values={[
+        "Design it.\nBuild it.\nShip it.",
+        "Plan it.\nMake it.\nLaunch it.",
+      ]}
+    />
+  </Demo>
+);
+
+const AT_ONCE = [blur({ stagger: 0 })];
+
+export const OverrideDemo = () => (
+  <Demo grid>
+    <Stage values={SHIP} plugins={[blur()]} note="[blur()]" />
+    <Stage values={SHIP} plugins={AT_ONCE} note="[blur({ stagger: 0 })]" />
+  </Demo>
+);
+
+export const EngineAloneDemo = () => (
+  <Demo grid>
     <Stage values={SHIP} note="classic(), the default" />
     <Stage values={SHIP} plugins={[]} note="[]" />
   </Demo>
@@ -116,19 +175,19 @@ const SAVING = ["Saving", "Saved", "Saved just now"];
 
 export const PopDemo = () => (
   <Demo>
-    <Stage values={SAVING} plugins={[pop]} />
+    <Stage values={SAVING} plugins={[pop]} note="[pop]" />
   </Demo>
 );
 
 const FILES = ["Saving 3 files", "Saved 3 files", "Saved 12 files"];
 
 export const ExtendDemo = () => (
-  <Demo>
-    <Stage values={FILES} plugins={[pop]} note="pop" />
+  <Demo grid>
+    <Stage values={FILES} plugins={[pop]} note="[pop]" />
     <Stage
       values={FILES}
       plugins={[{ ...classic(), ...pop }]}
-      note="{ ...classic(), ...pop }"
+      note="[{ ...classic(), ...pop }]"
     />
   </Demo>
 );

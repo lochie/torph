@@ -3,6 +3,7 @@ import Link from "next/link";
 import React from "react";
 
 import { Code } from "@/surfaces/docs";
+import styles from "@/surfaces/docs/styles.module.scss";
 
 const text = (node: React.ReactNode): string => {
   if (typeof node === "string" || typeof node === "number") return `${node}`;
@@ -35,6 +36,12 @@ const components: MDXComponents = {
   h2: heading("h2"),
   h3: heading("h3"),
   pre: ({ children }) => <Code code={text(children).replace(/\n$/, "")} />,
+  // Full width, but scrolling on its own when its code won't fit a phone.
+  table: ({ children }) => (
+    <div className={styles.tableScroll}>
+      <table>{children}</table>
+    </div>
+  ),
   a: ({ href = "", children }) =>
     href.startsWith("/") || href.startsWith("#") ? (
       <Link href={href}>{children}</Link>

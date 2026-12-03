@@ -4,7 +4,7 @@ import type { TorphPlugin } from "../../lib/text-morph/plugin";
 export type GlitchOptions = {
   /** The two colours the channels split into. */
   colors?: [string, string];
-  /** How many cuts the glitch makes before the text settles. */
+  /** Cuts before the text settles. */
   cuts?: number;
 };
 

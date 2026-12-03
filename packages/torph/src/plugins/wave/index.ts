@@ -2,9 +2,9 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type WaveOptions = {
-  /** How far a letter drops in from, and falls away, as a CSS length. */
+  /** How far letters drop in and fall away, as a CSS length. */
   height?: string;
-  /** Each letter's start after the one before, as a share of the duration. */
+  /** Delay between letters, as a share of the duration. */
   stagger?: number;
 };
 

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function PlaygroundLayout({
+export default function TestbenchLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;

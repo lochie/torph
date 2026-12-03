@@ -7,6 +7,10 @@ import { wrap } from "./wrap";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useCycle } from "./use-cycle";
 import { AnimatePresence, motion } from "motion/react";
+import { mask } from "torph/plugins/mask";
+import { odometer } from "torph/plugins/odometer";
+
+const ROLL = [odometer()];
 
 export const COUNTS = [3, 13, 9, 128, 7];
 
@@ -170,7 +174,11 @@ export const Download = () => {
           fontVariantNumeric: "tabular-nums",
         }}
       >
-        <TextMorph duration={300} ease={`cubic-bezier(0.41, 1.03, 0.6, 1.03)`}>
+        <TextMorph
+          duration={300}
+          ease={`cubic-bezier(0.41, 1.03, 0.6, 1.03)`}
+          plugins={ROLL}
+        >
           {label}
         </TextMorph>
       </div>
@@ -293,7 +301,9 @@ export const Streaming = () => {
 
   return (
     <div className={styles.prose}>
-      <TextMorph>{wrap(STREAM_WORDS.slice(0, shown).join(" "), 28)}</TextMorph>
+      <TextMorph plugins={[mask()]}>
+        {wrap(STREAM_WORDS.slice(0, shown).join(" "), 28)}
+      </TextMorph>
     </div>
   );
 };

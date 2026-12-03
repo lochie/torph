@@ -1,9 +1,9 @@
 import { EngineAloneDemo, OverrideDemo } from "@/surfaces/docs";
-import { GROUPS } from "@/surfaces/plugins/catalog";
 
 export const metadata = {
   title: "Using plugins • Torph",
-  description: "Add a plugin to torph, combine several, and choose what overrides what.",
+  description:
+    "Add a plugin to torph, combine several, and choose what overrides what.",
 };
 
 # Using plugins
@@ -24,16 +24,17 @@ With no `plugins` option, torph runs `classic()`, its own look as one plugin. It
 - `groups()` moves a long run of replaced text as one piece.
 - `fade()` fades text in as it arrives and out as it leaves.
 
-Every plugin here builds on `classic()`, and changes only what it's about: `mask()` still rolls figures. Set `plugins` and your list replaces the default, so a plugin you write starts from the bare engine unless it [extends the default look](/docs/writing-plugins#extending-the-default-look).
+Set `plugins` and your list replaces the default, so a plugin you write starts from the bare engine unless it [extends the default look](/docs/writing-plugins#extending-the-default-look).
 
 ## Changing a plugin
 
-A plugin is a plain object. Spread it and override what you want different:
+Most plugins take options. And a plugin is a plain object, so spread it to override any field:
 
 ```tsx
 import { blur } from "torph/plugins/blur";
 
-plugins={[{ ...blur(), letters: false }]} // whole words, not letter by letter
+plugins={[blur({ stagger: 0 })]}          // letter by letter
+plugins={[{ ...blur(), letters: false }]} // whole words
 ```
 
 <OverrideDemo />
@@ -60,27 +61,3 @@ plugins={[classic(), scale()]}          // plus a slight grow as text arrives
 ## Re-renders
 
 A new array on every render is fine. torph matches plugins by name and options, and only rebuilds the morph when one of those changes.
-
-## The plugins
-
-Each one is imported from `torph/plugins/<name>`. See them all moving, with their source, on the [plugins page](/plugins).
-
-{GROUPS.map((group) => (
-  <section key={group.id}>
-    <h3>{group.title}</h3>
-    <table>
-      <tbody>
-        {group.plugins.map((plugin) => (
-          <tr key={plugin.name}>
-            <td>
-              <a href={`/plugins#${plugin.name}`}>
-                <code>{plugin.name}()</code>
-              </a>
-            </td>
-            <td>{plugin.summary}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </section>
-))}

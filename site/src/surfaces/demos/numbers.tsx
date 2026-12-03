@@ -2,6 +2,8 @@ import styles from "./inline.module.scss";
 
 import React from "react";
 import { TextMorph } from "torph/react";
+import { odometer } from "torph/plugins/odometer";
+import { trend } from "torph/plugins/trend";
 
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useCycle } from "./use-cycle";
@@ -52,26 +54,22 @@ export const Magnitude = () => {
 // U+2212, not a hyphen — it is the width of the plus it replaces.
 export const DELTAS = ["+2.4%", "−0.8%", "+11.2%", "0.0%", "−13.6%"];
 
+const TREND = [trend()];
+
 export const Delta = () => {
   const index = useCycle(DELTAS.length, 1600);
-  const value = DELTAS[index]!;
-  const color = value.startsWith("−")
-    ? "#ff6b6b"
-    : value.startsWith("+")
-      ? "#4ade80"
-      : "#ffffff";
 
   return (
     <div className={styles.badge}>
       <TextMorph
-        style={{ color }}
+        plugins={TREND}
         ease={{
           stiffness: 150,
           damping: 19,
           mass: 1.2,
         }}
       >
-        {value}
+        {DELTAS[index]!}
       </TextMorph>
     </div>
   );
@@ -197,6 +195,8 @@ const money = (value: number) =>
     maximumFractionDigits: 8,
   });
 
+const ROLL = [odometer()];
+
 export const Earned = () => {
   const [earned, setEarned] = React.useState(0);
   const reducedMotion = usePrefersReducedMotion();
@@ -206,7 +206,7 @@ export const Earned = () => {
     const started = Date.now();
     const id = window.setInterval(
       () => setEarned(((Date.now() - started) / 1000) * PER_SECOND),
-      120,
+      1000,
     );
     return () => window.clearInterval(id);
   }, [reducedMotion]);
@@ -214,12 +214,10 @@ export const Earned = () => {
   return (
     <div className={styles.splitItem}>
       <TextMorph
-        ease={{
-          stiffness: 150,
-          damping: 19,
-          mass: 1.2,
-        }}
+        ease={"cubic-bezier(0.42, 0, 0.58, 1)"}
+        duration={950}
         className={`${styles.stage} ${styles.tabular}`}
+        plugins={ROLL}
       >
         {`$${money(DEPOSIT + earned)}`}
       </TextMorph>

@@ -10,7 +10,7 @@ export type DiffResult = {
 };
 
 // Injected rather than imported so one definition can run against both builds:
-// vitest resolves torph from source, the playground from the bundle.
+// vitest resolves torph from source, the testbench from the bundle.
 export type TorphApi = {
   segmentText: (value: string, locale: Intl.LocalesArgument) => Segment[];
   diffSegments: (
@@ -31,7 +31,7 @@ export type TestCase = {
   tags: string[];
   values: string[];
   align?: "left" | "center" | "right";
-  /** Checked by the playground only — needs real layout. */
+  /** Checked by the testbench only — needs real layout. */
   minLines?: number;
   verify: (t: TorphApi) => Result;
 };
@@ -43,7 +43,7 @@ export type NumberSegment = {
 };
 
 // Same injection as `TorphApi` above: vitest passes the source function, the
-// playground passes the bundled one.
+// testbench passes the bundled one.
 export type NumberTorphApi = {
   segmentNumber: (
     value: string,
@@ -67,7 +67,7 @@ export type NumberCase = {
   locale?: string;
   decimals?: number;
   align?: "left" | "center" | "right";
-  /** Renders the stage with `font-variant-numeric: tabular-nums`. Playground only — needs real layout. */
+  /** Renders the stage with `font-variant-numeric: tabular-nums`. Testbench only — needs real layout. */
   tabular?: boolean;
   verify: (t: NumberTorphApi) => Result;
 };

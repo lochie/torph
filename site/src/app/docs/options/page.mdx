@@ -1,3 +1,5 @@
+import { Accordion, Item, LinesDemo, SpringDemo } from "@/surfaces/docs";
+
 export const metadata = {
   title: "Options • Torph",
   description: "Every option torph's components take: timing, plugins, numbers, callbacks and more.",
@@ -9,29 +11,31 @@ Every component takes the same options. In React, Vue and Svelte they're props (
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `children` / `text` | | The text to show. In React, a number is formatted for you. |
-| `duration` | `400` | How long a morph takes, in milliseconds. Ignored when `ease` is a spring. |
-| `ease` | `"cubic-bezier(0.19, 1, 0.22, 1)"` | A CSS easing, or [spring parameters](#springs). |
-| `plugins` | `[classic()]` | How text is cut up and how it moves. See [using plugins](/docs/plugins). |
-| `locale` | `"en"` | For splitting text into words and letters, and for formatting numbers. |
-| `decimals` | | Fraction digits for a numeric value. Ignored for strings. |
+| `children` / `text` | | The text. React formats a number for you. |
+| `duration` | `400` | Milliseconds per morph. Ignored with a spring. |
+| `ease` | `"cubic-bezier(0.19, 1, 0.22, 1)"` | A CSS easing or a [spring](#springs). |
+| `plugins` | `[classic()]` | How text is cut up and moves. See [plugins](/docs/plugins). |
+| `locale` | `"en"` | For splitting words and formatting numbers. |
+| `decimals` | | Fraction digits for a number. |
 | `disabled` | `false` | Swap text without animating. |
-| `respectReducedMotion` | `true` | Swap text without animating when the user prefers reduced motion. |
-| `willChange` | `false` | Keep the text on the GPU at rest, if it sharpens visibly the moment a morph ends. |
-| `debug` | `false` | Show the boxes torph moves, and [check plugins](/docs/debugging). |
-| `onAnimationStart` | | Called when a morph begins. |
-| `onAnimationComplete` | | Called when a morph finishes. |
-| `onAnimationCancel` | | Called when the next morph interrupts this one. Each morph calls exactly one of this and `onAnimationComplete`. |
+| `respectReducedMotion` | `true` | Don't animate for reduced motion. |
+| `willChange` | `false` | Keep text on the GPU at rest. |
+| `debug` | `false` | Outline the boxes torph moves. See [debugging](/docs/debugging). |
+| `onAnimationStart` | | A morph began. |
+| `onAnimationComplete` | | A morph finished. |
+| `onAnimationCancel` | | The next morph cut this one short. |
 | `as` | `"span"` | The element to render. |
 | `className`, `style` | | Passed to the element. |
 
 ## Springs
 
-Pass spring parameters to `ease` for physics-based motion. The spring decides how long it takes, so `duration` is ignored.
+Pass spring parameters to `ease`. The spring sets how long a morph takes.
 
 ```tsx
 <TextMorph ease={{ stiffness: 200, damping: 20 }}>{text}</TextMorph>
 ```
+
+<SpringDemo />
 
 | Parameter | Default | What it does |
 | --- | --- | --- |
@@ -48,9 +52,26 @@ A newline in the value is a line break, and text morphs across lines like anywhe
 <TextMorph>{"Design it.\nBuild it.\nShip it."}</TextMorph>
 ```
 
+<LinesDemo />
+
 ## Text matching
 
 The matching torph runs on is exported, for building your own behaviour on top of it:
 
 - `segmentText(value, locale)` splits a value into segments.
 - `diffSegments(oldSegments, newText, locale)` matches a new value against old segments, and returns what persists, enters and exits.
+
+## Troubleshooting
+
+<Accordion>
+<Item title="Text sharpens or shifts slightly the moment a morph ends">
+
+Set `willChange`. Leave it off inside a zoomed or scaled container, where it can make small text worse.
+
+</Item>
+<Item title="Text looks soft while it morphs inside a scaled container">
+
+Size the container with `zoom` or `font-size` instead of `transform: scale()`.
+
+</Item>
+</Accordion>

@@ -2,9 +2,9 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type SquashOptions = {
-  /** The most a letter stretches, as a share of its size. */
+  /** Most a letter stretches, as a share of its size. */
   stretch?: number;
-  /** How high a moving letter hops, as a CSS length. */
+  /** How high a letter hops, as a CSS length. */
   hop?: string;
 };
 

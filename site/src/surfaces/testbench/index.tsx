@@ -11,8 +11,8 @@ import { TestDetail } from "./test-detail";
 import { SandboxCard } from "./sandbox-card";
 import { NumberDetail } from "./number-detail";
 import { NumberSandbox } from "./number-sandbox";
-import { ChartPlayground } from "./chart-demo";
-import { InputPlayground } from "./input-demo";
+import { ChartTestbench } from "./chart-demo";
+import { InputTestbench } from "./input-demo";
 import { TickerDemo } from "./ticker-demo";
 import { LineHeightDemo } from "./line-height-demo";
 import { KerningDemo } from "./kerning-demo";
@@ -68,7 +68,7 @@ type BundleSize = {
   publishedGzip: number | null;
 };
 
-export const Playground = ({
+export const Testbench = ({
   bundleSizes = [],
 }: {
   bundleSizes?: BundleSize[];
@@ -383,9 +383,9 @@ export const Playground = ({
             onTagClick={(tag) => setFilter(tag)}
           />
         ) : selected === CHART_DEMO ? (
-          <ChartPlayground />
+          <ChartTestbench />
         ) : selected === INPUT_DEMO ? (
-          <InputPlayground />
+          <InputTestbench />
         ) : selected === LINE_HEIGHT_DEMO ? (
           <LineHeightDemo
             speed={speed}

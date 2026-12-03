@@ -2,9 +2,9 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type LookalikeOptions = {
-  /** Families of glyphs that look alike; a letter turns into another through its family. */
+  /** Groups of look-alike glyphs a letter passes through. */
   families?: string[];
-  /** How long each glyph on the way shows, in ms. */
+  /** How long each glyph shows, in ms. */
   rate?: number;
 };
 

@@ -3,7 +3,7 @@ import { NUMBER_CASES } from "@torph/test-cases";
 import { segmentNumber } from "../number";
 
 // Cases live in `packages/test-cases` — adding one there adds it here and to
-// the playground.
+// the testbench.
 describe("shared number cases", () => {
   const torph = { segmentNumber };
 

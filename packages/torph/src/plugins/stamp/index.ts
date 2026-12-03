@@ -2,7 +2,7 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type StampOptions = {
-  /** How much bigger new text starts, before it lands. */
+  /** How much bigger new text starts. */
   lift?: number;
 };
 

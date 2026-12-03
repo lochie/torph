@@ -1,10 +1,10 @@
 import styles from "./inline.module.scss";
 
 import React from "react";
-import { fade, groups, scale } from "torph";
 import { TextMorph } from "torph/react";
 
 import { useCycle } from "./use-cycle";
+import { mask } from "torph/plugins/mask";
 
 export const INSTALL = [
   "npm i torph",
@@ -26,11 +26,13 @@ export const Install = () => {
 
 export const VERSIONS = ["v1.2.3", "v1.3.0", "v2.0.0", "v2.0.1"];
 
+const MASK = [mask()];
+
 export const Versions = () => {
   const index = useCycle(VERSIONS.length, 1400);
 
   return (
-    <TextMorph className={`${styles.stage} ${styles.mono}`}>
+    <TextMorph className={`${styles.stage} ${styles.mono}`} plugins={MASK}>
       {VERSIONS[index]!}
     </TextMorph>
   );
@@ -48,30 +50,6 @@ export const Dates = () => {
   );
 };
 
-export const TOTALS = ["1,204", "1,318", "9,847", "986"];
-
-// torph's default set, less numbers(): figures morph as plain text.
-const WITHOUT_NUMBERS = [groups(), fade(), scale()];
-
-export const NumbersOff = () => {
-  const index = useCycle(TOTALS.length, 1800);
-
-  return (
-    <div className={styles.split}>
-      <div className={styles.splitItem}>
-        <TextMorph className={styles.stage}>{TOTALS[index]!}</TextMorph>
-        <span className={styles.caption}>default</span>
-      </div>
-
-      <div className={styles.splitItem}>
-        <TextMorph className={styles.stage} plugins={WITHOUT_NUMBERS}>
-          {TOTALS[index]!}
-        </TextMorph>
-        <span className={styles.caption}>without numbers()</span>
-      </div>
-    </div>
-  );
-};
 
 export const EMOJI = ["Hello 👋", "Goodbye 👋", "Goodbye 👨‍👩‍👧‍👦", "Hello 👨‍👩‍👧‍👦"];
 

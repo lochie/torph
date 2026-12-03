@@ -22,8 +22,8 @@ const entries = [
   { name: "plugins/tokens", path: "plugins/tokens/index.mjs" },
   { name: "plugins/odometer", path: "plugins/odometer/index.mjs" },
   { name: "plugins/wave", path: "plugins/wave/index.mjs" },
+  { name: "plugins/inflate", path: "plugins/inflate/index.mjs" },
   { name: "plugins/caseless", path: "plugins/caseless/index.mjs" },
-  { name: "plugins/stack", path: "plugins/stack/index.mjs" },
   { name: "plugins/squash", path: "plugins/squash/index.mjs" },
   { name: "plugins/redline", path: "plugins/redline/index.mjs" },
   { name: "plugins/countup", path: "plugins/countup/index.mjs" },
@@ -38,11 +38,6 @@ const entries = [
   { name: "plugins/roll", path: "plugins/roll/index.mjs" },
   { name: "plugins/lookalike", path: "plugins/lookalike/index.mjs" },
   { name: "plugins/mask", path: "plugins/mask/index.mjs" },
-  { name: "plugins/fadeUp", path: "plugins/fadeUp/index.mjs" },
-  { name: "plugins/cascade", path: "plugins/cascade/index.mjs" },
-  { name: "plugins/ticker", path: "plugins/ticker/index.mjs" },
-  { name: "plugins/fadeThrough", path: "plugins/fadeThrough/index.mjs" },
-  { name: "plugins/sharedAxis", path: "plugins/sharedAxis/index.mjs" },
   { name: "plugins/slot", path: "plugins/slot/index.mjs" },
   { name: "plugins/dissolve", path: "plugins/dissolve/index.mjs" },
   { name: "plugins/ripple", path: "plugins/ripple/index.mjs" },
@@ -95,7 +90,7 @@ const sizes = local
 
 const out = resolve(
   __dirname,
-  "../site/src/surfaces/playground/bundle-sizes.json",
+  "../site/src/surfaces/testbench/bundle-sizes.json",
 );
 writeFileSync(out, JSON.stringify(sizes, null, 2) + "\n");
 console.log("Wrote bundle sizes:", sizes);

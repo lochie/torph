@@ -35,7 +35,7 @@ export const Footer = () => {
         {" • "}
         <Link href="/showcase">Showcase</Link>
         {" • "}
-        <Link href="/playground">Playground</Link>
+        <Link href="/testbench">Testbench</Link>
       </div>
     </footer>
   );

@@ -9,7 +9,7 @@ function readBundleSizes(): BundleSize[] {
   const root = fs.existsSync("packages") ? "." : "..";
   const file = path.join(
     root,
-    "site/src/surfaces/playground/bundle-sizes.json",
+    "site/src/surfaces/testbench/bundle-sizes.json",
   );
 
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];

@@ -2,7 +2,7 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type NeonOptions = {
-  /** The glow; by default, the text's own colour. */
+  /** The glow. Defaults to the text's colour. */
   color?: string;
 };
 

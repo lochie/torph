@@ -11,7 +11,7 @@ import { Footer } from "@/components/footer";
 import { CodeBlock } from "@/components/codeblock";
 import { InstallCommands } from "./install-cmd";
 import { examples, populateExample } from "./usage";
-import * as Logos from "./logos";
+import * as Logos from "@/components/framework-tabs/logos";
 import { Examples } from "./examples";
 import { Button } from "@/components/button";
 import { Header } from "@/components/header";

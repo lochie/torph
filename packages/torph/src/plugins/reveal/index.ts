@@ -2,7 +2,7 @@ import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type RevealOptions = {
-  /** Each character's turn after the one before, as a share of the duration. */
+  /** Delay between characters, as a share of the duration. */
   stagger?: number;
 };
 
