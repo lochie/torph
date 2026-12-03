@@ -15,7 +15,12 @@ import {
 } from "../index";
 import type { TextMorphOptions } from "../types";
 import { resolveEase } from "../../utils/spring";
-import { ATTR_DEBUG, ATTR_ITEM, ATTR_SR } from "../../utils/constants";
+import {
+  ATTR_DEBUG,
+  ATTR_ITEM,
+  ATTR_SR,
+  ATTR_WILL_CHANGE,
+} from "../../utils/constants";
 
 type Timing = { duration?: unknown; easing?: unknown };
 
@@ -105,8 +110,7 @@ describe("configure", () => {
       { ease: "ease-in" },
       { ease: { stiffness: 200, damping: 20 } },
       { locale: "de" },
-      { scale: false },
-      { numbers: false },
+      { willChange: true },
       { decimals: 2 },
       { debug: true },
       { disabled: true },
@@ -191,6 +195,15 @@ describe("configure", () => {
     expect(element.hasAttribute(ATTR_DEBUG)).toBe(true);
     morph.configure({ debug: false });
     expect(element.hasAttribute(ATTR_DEBUG)).toBe(false);
+  });
+
+  it("toggles willChange", () => {
+    const { element, morph } = mount();
+    morph.update("hello");
+    morph.configure({ willChange: true });
+    expect(element.hasAttribute(ATTR_WILL_CHANGE)).toBe(true);
+    morph.configure({ willChange: false });
+    expect(element.hasAttribute(ATTR_WILL_CHANGE)).toBe(false);
   });
 
   it("adds and removes the reduced-motion listener", () => {

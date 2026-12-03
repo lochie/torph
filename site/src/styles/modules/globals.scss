@@ -103,6 +103,9 @@ article {
   h5,
   h6 {
     padding: 1rem 0 0;
+    + p {
+      padding-top: 0;
+    }
   }
 }
 

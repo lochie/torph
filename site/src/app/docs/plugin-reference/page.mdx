@@ -1,0 +1,89 @@
+export const metadata = {
+  title: "Plugin reference • Torph",
+  description: "Every field of a torph plugin, and everything a hook is handed.",
+};
+
+# Plugin reference
+
+Every type here is exported from `torph`. The [guide](/docs/writing-plugins) explains how they fit together.
+
+## TorphPlugin
+
+| Field | What it is |
+| --- | --- |
+| `name` | Required and unique. Namespaces the plugin's ids. |
+| `key` | Its options as a string. A change rebuilds the morph. |
+| `animate` | Hooks by kind, `"text"` included. Win over a plugin's own `kinds`. |
+| `kinds` | Hooks for kinds its own segments carry. |
+| `decorate` | Hooks that run alongside a box's motion, by kind or `"*"`. |
+| `runs` | `claim`, `enter` and `exit` for a run of replaced text. |
+| `claim(word, ctx)` | Whether it cuts up `word`. First claim wins. |
+| `segment(word, ctx)` | Cuts a claimed word into segments. |
+| `whole(value, ctx)` | Cuts the whole value; `null` leaves it to the match. |
+| `touches(value)` | Whether a value could hold a word it claims. |
+| `token(word)` | Words with the same token pair up in order. |
+| `affinity(from, to)` | How alike two words are, 0 to 1. |
+| `fold(char)` | The key letters match by. |
+| `maxShift` | How far a word moves, in characters, and stays the same. |
+| `letters` | A box per letter, not per word. |
+| `linger` | Durations leaving text holds its place. |
+| `tween(from, to, ctx)` | Values to pass through, each `{ value, at }`. |
+| `boxes(value)` | Keeps `value` in boxes at rest. |
+| `ease` | Easing when the component sets none. |
+| `read(root, style, change)` | Reads before the morph. Becomes `ctx.state`. |
+| `idle` | The state when `read` is skipped. |
+| `prepare(root, state)` | Layout writes, before torph measures. |
+| `teardown(root)` | Undoes `prepare` on destroy. |
+| `css` | Styles for its boxes. |
+
+## Motion hooks
+
+`enter`, `persist` and `exit` get `(box, ctx)` and return what to wait on: `Animation`s, a promise, or nothing.
+
+| `ctx` field | What it is |
+| --- | --- |
+| `animate(element, keyframes, options)` | `element.animate`, resumed after an interruption. |
+| `delta` | `{ x, y }` back to where the box was drawn. |
+| `from` | Where an interrupted box was, `{ tx, ty, opacity }`. |
+| `moverFrom` | The same, for a slot's inner box. |
+| `mover` | A slot's inner box, or the box itself. |
+| `line` | `{ height, clear }`: line height, and the distance to hide a mover. |
+| `duration`, `ease` | The morph's timing. |
+| `index` | Place in reading order on its side. |
+| `arriving`, `leaving` | How many boxes arrive and leave. |
+| `was` | A staying box's previous text. |
+| `replaces` | The leaving box this one replaces. |
+| `replacedBy` | The arriving box that replaces this one. |
+| `kind` | The box's kind, `"text"` for plain text. |
+| `state` | What `read` returned. |
+| `signal` | Aborts when a later morph interrupts. |
+| `run` | On a decoration, when the box moves in a run. |
+
+## Run hooks
+
+`runs.enter` and `runs.exit` get `(boxes, ctx)`:
+
+| `ctx` field | What it is |
+| --- | --- |
+| `rects` | Each box's rect on screen. |
+| `from` | Where each box was when interrupted. |
+| `animate`, `line`, `state`, `duration`, `ease`, `signal` | As for motion hooks. |
+
+## Cutting contexts
+
+| Field | In | What it is |
+| --- | --- | --- |
+| `locale` | all | The component's locale. |
+| `id(base?)` | `segment`, `whole` | Mints an id, from `base` if given. |
+| `previous` | `segment` | The paired old word, as segments. |
+| `previous` | `whole` | The old value, as segments. |
+| `split()` | `segment` | `previous`, a segment per letter. |
+| `cursor` | `segment` | The caret's place in the word. |
+
+## Segment
+
+| Field | What it is |
+| --- | --- |
+| `id` | Unique in the value. Reuse one to keep its box. |
+| `string` | The text. |
+| `kind` | Picks its hooks from `kinds`. Absent for plain text. |

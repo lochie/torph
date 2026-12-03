@@ -1,12 +1,22 @@
 import { TextMorph } from "./index";
 import type { TextMorphOptions } from "./types";
 
+type Options = Omit<TextMorphOptions, "element">;
+
+// A plugin is functions, so it's known by its name and its own key.
+const pluginsKey = (plugins: Options["plugins"]) =>
+  plugins?.map((p) => `${p.name}\u0000${p.key ?? ""}`);
+
 export class MorphController {
   private instance: TextMorph | null = null;
   private lastText: string | number = "";
   private lastCursorIndex?: number;
+  private element: HTMLElement | null = null;
+  private options: Options = {};
 
-  attach(element: HTMLElement, options: Omit<TextMorphOptions, "element">) {
+  attach(element: HTMLElement, options: Options) {
+    this.element = element;
+    this.options = options;
     this.instance?.destroy();
     this.instance = new TextMorph({ element, ...options });
 
@@ -22,7 +32,16 @@ export class MorphController {
     this.instance?.queue(text, cursorIndex);
   }
 
-  configure(options: Omit<TextMorphOptions, "element">) {
+  configure(options: Options) {
+    const merged = { ...this.options, ...options };
+    // A plugin is set up with the instance, so a new list builds a new one.
+    if (
+      this.element &&
+      JSON.stringify(pluginsKey(merged.plugins)) !==
+        JSON.stringify(pluginsKey(this.options.plugins))
+    )
+      return this.attach(this.element, merged);
+    this.options = merged;
     this.instance?.configure(options);
     // A new `locale` or `decimals` formats the same number differently.
     if (this.lastText !== "") {
@@ -33,19 +52,20 @@ export class MorphController {
   destroy() {
     this.instance?.destroy();
     this.instance = null;
+    this.element = null;
   }
 
-  static serializeConfig(options: Omit<TextMorphOptions, "element">): string {
+  static serializeConfig(options: Options): string {
     return JSON.stringify({
       ease: options.ease,
       duration: options.duration,
       locale: options.locale,
-      scale: options.scale,
-      numbers: options.numbers,
       decimals: options.decimals,
       debug: options.debug,
+      willChange: options.willChange,
       disabled: options.disabled,
       respectReducedMotion: options.respectReducedMotion,
+      plugins: pluginsKey(options.plugins),
     });
   }
 }

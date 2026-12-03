@@ -11,11 +11,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://torph.dev"),
   title: "Torph • Dependency-Free Text Morphing",
   description: "Dependency-free animated text component.",
   openGraph: {
     type: "website",
-    url: "https://torph.lochie.me",
+    url: "https://torph.dev",
     siteName: "Torph",
     title: "Torph – Dependency-Free Text Morphing",
     description: "Dependency-free animated text component.",

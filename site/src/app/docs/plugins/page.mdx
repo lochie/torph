@@ -1,0 +1,63 @@
+import { EngineAloneDemo, OverrideDemo } from "@/surfaces/docs";
+
+export const metadata = {
+  title: "Using plugins • Torph",
+  description:
+    "Add a plugin to torph, combine several, and choose what overrides what.",
+};
+
+# Using plugins
+
+A plugin changes how a value is cut into pieces, how those pieces move, or both. Each one is its own import, so you only ship the ones you use.
+
+```tsx
+import { mask } from "torph/plugins/mask";
+
+<TextMorph plugins={[mask()]}>{headline}</TextMorph>;
+```
+
+## torph's own look
+
+With no `plugins` option, torph runs `classic()`, its own look as one plugin. It's made of three parts:
+
+- `numbers()` rolls figures by place value.
+- `groups()` moves a long run of replaced text as one piece.
+- `fade()` fades text in as it arrives and out as it leaves.
+
+Set `plugins` and your list replaces the default, so a plugin you write starts from the bare engine unless it [extends the default look](/docs/writing-plugins#extending-the-default-look).
+
+## Changing a plugin
+
+Most plugins take options. And a plugin is a plain object, so spread it to override any field:
+
+```tsx
+import { blur } from "torph/plugins/blur";
+
+plugins={[blur({ stagger: 0 })]}          // letter by letter
+plugins={[{ ...blur(), letters: false }]} // whole words
+```
+
+<OverrideDemo />
+
+List several and they run in order: the first plugin with a hook for a piece of text moves it, and the first that claims a word cuts it up.
+
+## Leaving parts out
+
+To drop part of the default look, list the parts you want:
+
+```tsx
+import { classic, fade, groups, scale } from "torph";
+
+plugins={[groups(), fade()]}            // no number rolling
+plugins={[classic(), scale()]}          // plus a slight grow as text arrives
+```
+
+`scale()` scales whatever moves the text, a plugin's motion included. In Chrome, text that scales is drawn a touch softer until it rests.
+
+`plugins={[]}` is the engine on its own: staying text still slides, arriving text appears and leaving text disappears.
+
+<EngineAloneDemo />
+
+## Re-renders
+
+A new array on every render is fine. torph matches plugins by name and options, and only rebuilds the morph when one of those changes.

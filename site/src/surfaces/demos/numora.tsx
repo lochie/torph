@@ -83,7 +83,7 @@ export const NumoraField = () => {
         <div
           className={styles.numoraHost}
           ref={hostRef}
-          onFocus={() => setTaken(true)}
+          // Not on focus: Safari focuses the field when the demo sets its caret.
           onKeyDown={() => setTaken(true)}
         />
       </label>

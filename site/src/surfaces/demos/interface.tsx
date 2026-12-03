@@ -7,6 +7,10 @@ import { wrap } from "./wrap";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useCycle } from "./use-cycle";
 import { AnimatePresence, motion } from "motion/react";
+import { mask } from "torph/plugins/mask";
+import { odometer } from "torph/plugins/odometer";
+
+const ROLL = [odometer()];
 
 export const COUNTS = [3, 13, 9, 128, 7];
 
@@ -170,7 +174,11 @@ export const Download = () => {
           fontVariantNumeric: "tabular-nums",
         }}
       >
-        <TextMorph duration={300} ease={`cubic-bezier(0.41, 1.03, 0.6, 1.03)`}>
+        <TextMorph
+          duration={300}
+          ease={`cubic-bezier(0.41, 1.03, 0.6, 1.03)`}
+          plugins={ROLL}
+        >
           {label}
         </TextMorph>
       </div>
@@ -203,6 +211,47 @@ export const Filters = () => {
     <div className={styles.chip}>
       <TextMorph>{FILTERS[index]!}</TextMorph>
     </div>
+  );
+};
+
+// Left to right and right to left, joined scripts and none: the root takes its direction from each.
+export const GREETINGS = [
+  "Hello",
+  "Bonjour",
+  "مرحبا",
+  "Привет",
+  "שלום",
+  "こんにちは",
+  "नमस्ते",
+];
+
+export const Greetings = () => {
+  const index = useCycle(GREETINGS.length, 1800);
+
+  return (
+    <div className={styles.chip}>
+      <TextMorph>{GREETINGS[index]!}</TextMorph>
+    </div>
+  );
+};
+
+// Most of it stays: only the figure and the plural change.
+export const AGO = [
+  "just now",
+  "1 min ago",
+  "2 mins ago",
+  "3 mins ago",
+  "10 mins ago",
+  "1 hour ago",
+];
+
+export const RelativeTime = () => {
+  const index = useCycle(AGO.length, 1600);
+
+  return (
+    <span className={`${styles.stage} ${styles.stageSmall}`}>
+      Edited <TextMorph>{AGO[index]!}</TextMorph>
+    </span>
   );
 };
 
@@ -252,7 +301,9 @@ export const Streaming = () => {
 
   return (
     <div className={styles.prose}>
-      <TextMorph>{wrap(STREAM_WORDS.slice(0, shown).join(" "), 28)}</TextMorph>
+      <TextMorph plugins={[mask()]}>
+        {wrap(STREAM_WORDS.slice(0, shown).join(" "), 28)}
+      </TextMorph>
     </div>
   );
 };
