@@ -2,6 +2,7 @@
 
 import styles from "./styles.module.scss";
 
+import Image from "next/image";
 import { CSSProperties, Fragment, useEffect, useRef } from "react";
 
 import { Footer } from "@/components/footer";
@@ -105,7 +106,7 @@ const Card = ({ entry }: { entry: Entry }) => {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img
+          <Image
             src={`/showcase/${entry.slug}-avatar.jpg`}
             alt=""
             width={40}

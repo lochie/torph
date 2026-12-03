@@ -43,7 +43,7 @@ const frameworks = [
   },
 ];
 
-export const Homepage = ({ size }: { size?: string }) => {
+export const Homepage = () => {
   const text = "Hello world";
   const [frameworkIndex, setFrameworkIndex] = useState(0);
   const { trigger } = useWebHaptics();

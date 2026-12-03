@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "mdx"],
   transpilePackages: ["torph", "@torph/test-cases"],
+  images: { remotePatterns: [{ protocol: "https", hostname: "lochie.me" }] },
   // The testbench was the playground; old links still land on it.
   redirects: async () => [
     { source: "/playground", destination: "/testbench", permanent: true },

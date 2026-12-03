@@ -50,6 +50,8 @@ export const InputNumber = ({
 }: InputProps) => {
   const id = useId();
   const [value, setValue] = useState<string>(initialValue ?? "");
+  // The latest updateCaret, so syncing to a new initialValue doesn't re-run on every render.
+  const latestUpdateCaret = useRef(() => {});
 
   useEffect(() => {
     const raw = initialValue ?? "";
@@ -57,7 +59,7 @@ export const InputNumber = ({
     if (inputRef.current) {
       inputRef.current.value = stringToLocaleString(raw);
     }
-    updateCaret();
+    latestUpdateCaret.current();
   }, [initialValue]);
 
   const { mouse } = useMouse();
@@ -189,6 +191,7 @@ export const InputNumber = ({
       });
     }
   };
+  latestUpdateCaret.current = () => updateCaret();
 
   return (
     <div className={styles.container}>

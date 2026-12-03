@@ -485,5 +485,3 @@ export const RatingSlider = () => {
     </div>
   );
 };
-
-
