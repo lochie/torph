@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type SquashOptions = {
@@ -25,6 +26,7 @@ export function squash({
     index * Math.min(0.05, 1 / 3 / Math.max(1, count - 1)) * duration;
 
   return {
+    ...classic(),
     name: "squash",
     key: `${stretch}\u0000${hop}`,
     letters: true,

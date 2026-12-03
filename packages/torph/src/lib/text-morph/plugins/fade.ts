@@ -1,7 +1,7 @@
 import type { TorphPlugin } from "../plugin";
 import { animateEnterOrPersist, animateExit } from "../utils/animate";
 
-const FADE: TorphPlugin = {
+export const FADE = {
   name: "fade",
   animate: {
     text: {
@@ -18,7 +18,7 @@ const FADE: TorphPlugin = {
         animateExit(box, { dx: delta.x, dy: delta.y, duration, ease }),
     },
   },
-};
+} satisfies TorphPlugin;
 
 /** Text fades in where it lands and fades out where it leaves, sliding with its neighbours. */
 export const fade = () => FADE;

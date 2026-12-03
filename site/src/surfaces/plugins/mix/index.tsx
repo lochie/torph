@@ -117,7 +117,7 @@ function usage(picked: string[]) {
   if (allClassic && extras.length === 0)
     return "<TextMorph>{value}</TextMorph> // classic()";
   const list = allClassic
-    ? [...extras.map((name) => `${name}()`), "...classic()"]
+    ? extras.map((name) => `${name}()`)
     : picked.map((name) => `${name}()`);
   return `<TextMorph plugins={[${list.join(", ")}]}>{value}</TextMorph>`;
 }

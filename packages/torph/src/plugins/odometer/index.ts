@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type {
   KindSpec,
   MotionContext,
@@ -143,9 +144,11 @@ export function odometer({
   };
 
   return {
+    ...classic(),
     name: "odometer",
     key: trend,
     claim: (word) => FIGURE.test(word),
+    token: undefined,
     // The figure lines up from the right, so the ones stay the ones however long it gets;
     // the prefix from the left and the suffix from the right, so "$" stays "$".
     segment: (word, { previous = [], id }) => {
@@ -174,6 +177,6 @@ export function odometer({
 [torph-kind^="wheel-"] { clip-path: inset(0 -100vw); }
 [torph-kind^="wheel-"] > span { display: inline-block; vertical-align: top; height: 1lh; white-space: pre; }
 `,
-    kinds: { [UP]: wheel, [DOWN]: wheel },
+    kinds: { ...classic().kinds, [UP]: wheel, [DOWN]: wheel },
   };
 }

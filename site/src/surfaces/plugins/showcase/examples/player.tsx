@@ -1,4 +1,3 @@
-import { classic } from "torph";
 import { blur } from "torph/plugins/blur";
 import { slot } from "torph/plugins/slot";
 import { TextMorph } from "torph/react";
@@ -6,8 +5,8 @@ import { useBeats, useClock, useCue, type Cues } from "../clock";
 import styles from "../styles.module.scss";
 import type { Example } from "./type";
 
-const TRACK = [blur(), ...classic()];
-const TIME = [slot(), ...classic()];
+const TRACK = [blur()];
+const TIME = [slot()];
 
 type Track = {
   title: string;
@@ -23,7 +22,7 @@ const CUES: Cues<Track> = [
       title: "Rolling in the Digits",
       artist: "Odele",
       cover:
-        "radial-gradient(circle at 50% 62%, #ffe14d 0 22%, transparent 23%), linear-gradient(#ff7ac6 0 62%, #7a5cff 62%)",
+        "radial-gradient(circle at 50% 62%, #fff 0 22%, transparent 23%), linear-gradient(#3a3a3a 0 62%, #262626 62%)",
       length: 214,
     },
   ],
@@ -33,7 +32,7 @@ const CUES: Cues<Track> = [
       title: "Shape of Glyph",
       artist: "Ed Serif",
       cover:
-        "radial-gradient(circle at 30% 35%, #fff 0 14%, transparent 15%), repeating-linear-gradient(-45deg, #ff5a1f 0 12%, #ffc928 12% 24%)",
+        "radial-gradient(circle at 30% 35%, #fff 0 14%, transparent 15%), repeating-linear-gradient(-45deg, #2e2e2e 0 12%, #444 12% 24%)",
       length: 187,
     },
   ],
@@ -43,7 +42,7 @@ const CUES: Cues<Track> = [
       title: "Don't Stop Morphin'",
       artist: "Journey to the Baseline",
       cover:
-        "radial-gradient(circle at 70% 30%, #d4ff3a 0 16%, transparent 17%), linear-gradient(#0d3b66 0 55%, #00b38f 55% 70%, #39b7f0 70%)",
+        "radial-gradient(circle at 70% 30%, #ddd 0 16%, transparent 17%), linear-gradient(#262626 0 55%, #3a3a3a 55% 70%, #4a4a4a 70%)",
       length: 242,
     },
   ],
@@ -108,25 +107,6 @@ export const player: Example = {
   id: "player",
   title: "Mini player",
   plugins: ["blur", "slot"],
-  bg: "#7a5cff",
   beats: 7.5,
   Demo,
-  code: `import { classic } from "torph";
-import { blur } from "torph/plugins/blur";
-import { slot } from "torph/plugins/slot";
-import { TextMorph } from "torph/react";
-
-const TRACK = [blur(), ...classic()];
-const TIME = [slot(), ...classic()];
-
-export function MiniPlayer({ track, elapsed, remaining }) {
-  return (
-    <div className="mini-player">
-      <TextMorph plugins={TRACK}>{track.title}</TextMorph>
-      <TextMorph plugins={TRACK}>{track.artist}</TextMorph>
-      <TextMorph plugins={TIME}>{elapsed}</TextMorph>
-      <TextMorph plugins={TIME}>{remaining}</TextMorph>
-    </div>
-  );
-}`,
 };

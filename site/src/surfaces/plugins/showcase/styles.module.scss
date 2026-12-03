@@ -3,6 +3,18 @@
   @return calc(#{$n} * 0.085cqw);
 }
 
+// The site's own palette: a panel a step up from the tile, a hairline, white and grey type.
+$panel: #1c1c1c;
+$line: rgba(255, 255, 255, 0.08);
+$well: #262626;
+
+@mixin panel {
+  border-radius: u(48);
+  background: $panel;
+  color: #fff;
+  box-shadow: inset 0 0 0 u(3) $line;
+}
+
 // Breaks out of the page's column: the cards need the room.
 .showcase {
   align-self: center;
@@ -23,27 +35,13 @@
   position: relative;
   container-type: inline-size;
   aspect-ratio: 1;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
+  corner-shape: superellipse(1.25);
   overflow: hidden;
-  cursor: zoom-in;
-  transition: box-shadow 150ms ease;
-
-  &:hover {
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--focus-color);
-    outline-offset: 2px;
-  }
-
-  &[data-open] .chips {
-    visibility: hidden;
-  }
+  background: #131313;
 }
 
-// What the zoom lifts out of the tile and flies up beside the code. Always laid out at
-// DESIGN px and scaled to fit (--fit from the tile's width), so it never reflows.
+// Laid out at DESIGN px and scaled to fit (--fit from the tile's width), so it never reflows.
 .lift {
   position: absolute;
   top: 0;
@@ -70,6 +68,7 @@
   font-family: var(--font-primary);
   text-align: left;
   line-height: normal;
+  color: #fff;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -81,7 +80,7 @@
   flex-wrap: wrap;
   gap: 0.25rem;
 
-  // Two to a row, they'd cover the card; the zoom lists them.
+  // Two to a row, they'd cover the card.
   @media (max-width: 760px) {
     display: none;
   }
@@ -90,92 +89,13 @@
 .chip {
   padding: 0.125rem 0.5rem;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
+  background: $panel;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.5;
   text-decoration: none;
-}
-
-// Zoom
-
-.zoom {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-}
-
-// No backdrop-filter: re-filtering the page on every frame of the fade is what made the zoom stutter.
-.backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.85);
-}
-
-.zoomBody {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  height: 100%;
-  padding: 1.5rem;
-  pointer-events: none;
-
-  > * {
-    pointer-events: auto;
-  }
-
-  @media (max-width: 800px) {
-    flex-direction: column;
-    justify-content: flex-start;
-    overflow-y: auto;
-    padding: 1rem;
-  }
-}
-
-.zoomFrame {
-  position: relative;
-  flex: none;
-  width: min(80vh, 54vw);
-  aspect-ratio: 1;
-  border-radius: 24px;
-  overflow: hidden;
-  transform-origin: 0 0;
-
-  @media (max-width: 800px) {
-    width: min(calc(100vw - 2rem), 60vh);
-  }
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  width: 30rem;
-  max-width: 100%;
-  color: var(--color);
-}
-
-.panelHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.panelTitle {
-  font-size: 1rem;
-  font-weight: 500;
-  color: #fff;
-}
-
-.close {
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--border);
-  font-size: 0.75rem;
-  color: var(--color);
   transition: color 100ms ease;
 
   &:hover {
@@ -188,118 +108,31 @@
   }
 }
 
-.panelPlugins {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
+// Type on its own
 
-  .chip {
-    background: #1a1a1a;
-  }
+.word {
+  font-size: u(180);
+  font-weight: 600;
+  letter-spacing: -0.04em;
 }
-
-.code pre {
-  max-height: min(60vh, 32rem);
-  overflow-x: auto;
-}
-
-// The whole frame, in a colour of its own.
-.fill {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-
-.dots {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.14) 18%,
-    transparent 20%
-  );
-  background-size: u(56) u(56);
-}
-
-.burst {
-  position: absolute;
-  width: u(1700);
-  height: u(1700);
-  background: #ffe14d;
-  clip-path: polygon(
-    50% 0%,
-    57% 31%,
-    79% 9%,
-    68% 38%,
-    98% 26%,
-    74% 49%,
-    100% 62%,
-    70% 62%,
-    85% 90%,
-    59% 71%,
-    50% 100%,
-    41% 71%,
-    15% 90%,
-    30% 62%,
-    0% 62%,
-    26% 49%,
-    2% 26%,
-    32% 38%,
-    21% 9%,
-    43% 31%
-  );
-  animation: spin 40s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    rotate: 1turn;
-  }
-}
-
-// Sticker type
-
-.sticker {
-  position: relative;
-  font-family: var(--font-secondary);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
-.helloWord {
-  font-size: u(220);
-}
-
-.bounceWord {
-  font-size: u(260);
-  rotate: -4deg;
-}
-
-// Hero
 
 .poster {
   justify-self: start;
   margin-left: u(80);
   font-size: u(124);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.045em;
-  color: #ff2a2a;
 }
 
 // Cards
 
 .card {
+  @include panel;
+
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: u(56);
-  background: #fff;
-  color: #0a0a0a;
-  box-shadow:
-    0 u(2) u(4) rgba(0, 0, 0, 0.06),
-    0 u(40) u(100) rgba(0, 0, 0, 0.18);
 }
 
 // Weather
@@ -308,19 +141,12 @@
   width: u(760);
   padding: u(56);
   gap: u(8);
-  color: #fff;
-  transition: background 600ms;
-}
-
-.weatherTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
 }
 
 .city {
   font-size: u(38);
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
 .temp {
@@ -331,19 +157,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.icon {
-  font-size: u(150);
-  line-height: 1;
-}
-
 .condition {
   font-size: u(48);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .range {
   font-size: u(34);
-  opacity: 0.8;
+  color: var(--color-muted);
   white-space: pre;
 }
 
@@ -352,9 +173,9 @@
   justify-content: space-between;
   margin-top: u(36);
   padding-top: u(30);
-  border-top: u(2) solid rgba(255, 255, 255, 0.25);
+  border-top: u(3) solid $line;
   font-size: u(40);
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 
   > span {
@@ -367,27 +188,23 @@
   small {
     font-size: u(26);
     font-weight: 500;
-    opacity: 0.75;
+    color: var(--color-muted);
   }
 }
 
 // Terminal
 
 .terminal {
+  @include panel;
+
   display: flex;
   flex-direction: column;
   gap: u(22);
   width: u(940);
   padding: u(52) u(60) u(72);
   border-radius: u(44);
-  background: #0e0e10;
-  color: #e8e8e8;
-  box-shadow:
-    inset 0 0 0 u(3) #2a2a2e,
-    0 u(40) u(100) rgba(0, 0, 0, 0.3);
   font-family: var(--font-mono);
   font-size: u(48);
-  rotate: 1.5deg;
 }
 
 .lights {
@@ -399,15 +216,7 @@
     width: u(24);
     height: u(24);
     border-radius: 50%;
-    background: #ff5f57;
-
-    &:nth-child(2) {
-      background: #febc2e;
-    }
-
-    &:nth-child(3) {
-      background: #28c840;
-    }
+    background: $well;
   }
 }
 
@@ -418,7 +227,7 @@
   white-space: nowrap;
 
   > span:first-child {
-    color: #ff7ac6;
+    color: var(--color-muted);
   }
 }
 
@@ -426,7 +235,7 @@
   width: 0.55em;
   height: 1.1em;
   margin-left: -0.4em;
-  background: #e8e8e8;
+  background: #fff;
   animation: blink 1s steps(1) infinite;
 }
 
@@ -439,19 +248,11 @@
 .line {
   display: flex;
   gap: 0.6em;
-  color: #9a9a9a;
+  color: var(--color-muted);
   white-space: nowrap;
 
-  > span:first-child {
-    color: #6b6b6b;
-  }
-
   &[data-done] {
-    color: #46ff8f;
-
-    > span:first-child {
-      color: #46ff8f;
-    }
+    color: #fff;
   }
 }
 
@@ -465,6 +266,8 @@
 }
 
 .bar {
+  @include panel;
+
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -473,10 +276,6 @@
   width: u(860);
   padding: u(28) u(36) u(34) u(28);
   border-radius: u(64);
-  background: #141414;
-  color: #fff;
-  box-shadow: 0 u(40) u(100) rgba(0, 0, 0, 0.35);
-  rotate: -2deg;
 }
 
 .cover {
@@ -488,7 +287,7 @@
 
 @keyframes cover {
   from {
-    transform: scale(0.8) rotate(-6deg);
+    transform: scale(0.8);
     opacity: 0;
   }
 }
@@ -502,13 +301,13 @@
 
 .miniTitle {
   font-size: u(44);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 
 .miniArtist {
   font-size: u(32);
-  color: #9a9a9a;
+  color: var(--color-muted);
 }
 
 .miniPlay {
@@ -523,7 +322,7 @@
     width: u(46);
     height: u(46);
     fill: none;
-    stroke: #141414;
+    stroke: $panel;
     stroke-width: 3.5;
     stroke-linecap: round;
   }
@@ -537,15 +336,15 @@
   gap: u(24);
   padding: 0 u(12);
   font-size: u(28);
-  font-weight: 600;
-  color: #9a9a9a;
+  font-weight: 500;
+  color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .track {
   height: u(10);
   border-radius: u(999);
-  background: #333;
+  background: $well;
   overflow: hidden;
 
   span {
@@ -559,10 +358,9 @@
 
 // Boarding pass
 
-// The mask clips any box-shadow, so the shadow comes from a filter on a wrapper.
+// The mask cuts the notches and would clip an inset border, so the hairline is a filter on a wrapper.
 .ticketShadow {
-  filter: drop-shadow(0 u(28) u(30) rgba(0, 0, 0, 0.2));
-  rotate: -3deg;
+  filter: drop-shadow(0 0 u(1.5) rgba(255, 255, 255, 0.12));
 }
 
 // A ticket stub: a notch where the perforation meets each edge.
@@ -573,8 +371,8 @@
   display: flex;
   width: u(900);
   border-radius: u(36);
-  background: #fffaf2;
-  color: #1d1a14;
+  background: $panel;
+  color: #fff;
   mask:
     radial-gradient(
       circle at calc(100% - var(--stub)) 0,
@@ -599,10 +397,10 @@
 
 .ticketHead {
   font-size: u(26);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.45;
+  color: var(--color-muted);
 }
 
 .route {
@@ -610,7 +408,7 @@
   align-items: center;
   gap: u(36);
   font-size: u(112);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
 }
@@ -618,7 +416,7 @@
 .plane {
   width: u(64);
   height: u(64);
-  fill: #ff9f1c;
+  fill: var(--color-muted);
 }
 
 .fields {
@@ -632,15 +430,15 @@
   gap: u(8);
   font-family: var(--font-mono);
   font-size: u(60);
-  font-weight: 700;
+  font-weight: 600;
 
   small {
     font-family: var(--font-primary);
     font-size: u(22);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    opacity: 0.45;
+    color: var(--color-muted);
   }
 }
 
@@ -648,7 +446,7 @@
   display: grid;
   place-items: center;
   width: var(--stub);
-  border-left: u(3) dashed rgba(29, 26, 20, 0.18);
+  border-left: u(3) dashed $line;
 
   .field {
     align-items: center;
@@ -659,16 +457,13 @@
 // Sign-in code
 
 .otpCard {
+  @include panel;
+
   display: flex;
   flex-direction: column;
   gap: u(40);
   width: u(880);
   padding: u(56) u(56) u(52);
-  border-radius: u(48);
-  background: #101214;
-  color: #fff;
-  box-shadow: 0 u(40) u(100) rgba(0, 0, 0, 0.3);
-  rotate: 2deg;
 }
 
 .otpHead {
@@ -676,8 +471,8 @@
   justify-content: space-between;
   align-items: center;
   font-size: u(34);
-  font-weight: 600;
-  color: #9aa3ab;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
 // A ring that drains over the code's life: the second circle is what's left of it.
@@ -688,12 +483,12 @@
 
   circle {
     fill: none;
-    stroke: #23282e;
+    stroke: $well;
     stroke-width: 5;
   }
 
   circle + circle {
-    stroke: #7dffcf;
+    stroke: #fff;
     stroke-linecap: round;
     stroke-dasharray: 94.25;
     stroke-dashoffset: calc(94.25 * (1 - var(--left)));
@@ -712,12 +507,11 @@
   place-items: center;
   height: u(170);
   border-radius: u(28);
-  background: #1d2126;
-  box-shadow: inset 0 0 0 u(3) #2b3138;
+  background: #131313;
+  box-shadow: inset 0 0 0 u(3) $line;
   font-family: var(--font-mono);
   font-size: u(104);
-  font-weight: 700;
-  color: #7dffcf;
+  font-weight: 600;
 
   // The code reads in two threes.
   &[data-gap] {
@@ -728,15 +522,13 @@
 // Calendar
 
 .calendar {
+  @include panel;
+
   display: flex;
   flex-direction: column;
   gap: u(28);
   width: u(820);
   padding: u(52) u(56) u(60);
-  border-radius: u(48);
-  background: #fff;
-  color: #111;
-  box-shadow: 0 u(40) u(100) rgba(0, 0, 0, 0.25);
 }
 
 .calendarHead {
@@ -744,8 +536,8 @@
   justify-content: space-between;
   align-items: center;
   font-size: u(34);
-  font-weight: 700;
-  color: #e5484d;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
 // The selected day's circle slides along the week.
@@ -756,8 +548,8 @@
   display: grid;
   grid-template-columns: repeat(7, u(56));
   font-size: u(26);
-  font-weight: 700;
-  color: #999;
+  font-weight: 600;
+  color: var(--color-muted);
   text-align: center;
   line-height: u(56);
 
@@ -768,7 +560,7 @@
     width: u(56);
     height: u(56);
     border-radius: 50%;
-    background: #e5484d;
+    background: #fff;
     transform: translateX(calc(var(--day) * 100%));
     transition: transform 450ms cubic-bezier(0.3, 1.2, 0.4, 1);
   }
@@ -778,14 +570,14 @@
     transition: color 250ms;
 
     &[data-on] {
-      color: #fff;
+      color: #000;
     }
   }
 }
 
 .date {
   font-size: u(132);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
 }
@@ -795,9 +587,9 @@
   box-sizing: content-box;
   min-height: calc(1.7em * 4);
   padding-top: u(28);
-  border-top: u(3) solid #f0f0f0;
+  border-top: u(3) solid $line;
   font-size: u(38);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.7;
   white-space: pre;
   font-variant-numeric: tabular-nums;

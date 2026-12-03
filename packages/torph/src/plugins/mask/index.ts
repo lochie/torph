@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 import { lineOf, type Lines } from "../line";
 import { went } from "../went";
@@ -83,6 +84,7 @@ export function mask({
         : side;
 
   return {
+    ...classic(),
     name: "mask",
     // A function is kept from the first morph, not rebuilt per render: it should read live values from a ref.
     key: [

@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type TypewriterOptions = {
@@ -13,6 +14,7 @@ export function typewriter({
   const caret = "0.06em 0 0 0 currentColor";
 
   return {
+    ...classic(),
     name: "typewriter",
     key: String(keystroke),
     letters: true,

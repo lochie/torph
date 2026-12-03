@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type SlotOptions = {
@@ -13,6 +14,7 @@ export function slot({ direction = "up" }: SlotOptions = {}): TorphPlugin {
   const hidden = below ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)";
   const gone = below ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)";
   return {
+    ...classic(),
     name: "slot",
     key: direction,
     // Every replaced run, so groups() can't move it as one shape in its place.

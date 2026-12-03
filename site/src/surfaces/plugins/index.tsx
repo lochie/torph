@@ -96,17 +96,16 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   ripple: { Demo: RippleDemo },
 };
 
-const INTRO = `import { classic } from "torph";
-import { blur } from "torph/plugins/blur";
+const INTRO = `import { blur } from "torph/plugins/blur";
 
-<TextMorph plugins={[blur(), ...classic()]}>
+<TextMorph plugins={[blur()]}>
   {value}
 </TextMorph>`;
 
 const usage = (name: PluginName) =>
   `import { ${name} } from "torph/plugins/${name}";
 
-plugins={[${name}(), ...classic()]}`;
+plugins={[${name}()]}`;
 
 const Options = ({ options }: { options: PluginOption[] }) => (
   <table className={styles.options}>
@@ -212,8 +211,9 @@ export const Plugins = ({
       <Header />
       <section className={styles.intro}>
         <p>
-          A plugin changes how torph cuts text up, how it moves, or both. Put
-          one in front of classic(), torph&apos;s default set.
+          A plugin changes how torph cuts text up, how it moves, or both. Each
+          of these extends classic(), torph&apos;s own look, so pass one on its
+          own and the rest still moves as it does by default.
         </p>
         <CodeBlock code={INTRO} />
       </section>

@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type StackOptions = {
@@ -8,6 +9,7 @@ export type StackOptions = {
 /** The whole value is one card: the old one slides up and away as the new one rises in. */
 export function stack({ rise = "0.8em" }: StackOptions = {}): TorphPlugin {
   return {
+    ...classic(),
     name: "stack",
     key: rise,
     whole: (value, { id }) =>

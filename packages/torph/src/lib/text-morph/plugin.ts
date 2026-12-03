@@ -139,7 +139,7 @@ export type TorphPlugin<State = unknown> = {
   ease?: string | SpringParams;
   /** Draws plain text a box per letter rather than per word, so every letter moves on its own. */
   letters?: boolean;
-  /** Whether a value could hold a word this plugin claims. Gates `read` and the diff's fast path. */
+  /** Whether a value could hold a word this plugin claims. Gates the diff's fast path, and `read` for a plugin that moves only its own kinds. */
   touches?(value: string): boolean;
   claim?(word: string, ctx: ClaimContext): boolean;
   segment?(word: string, ctx: SegmentContext): Segment[];

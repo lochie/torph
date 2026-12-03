@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type GlitchOptions = {
@@ -39,6 +40,7 @@ export function glitch({
       };
     });
   return {
+    ...classic(),
     name: "glitch",
     key: `${colors.join("\u0000")}\u0000${cuts}`,
     // Every replaced run, so groups() can't move one as a single shape in its place.

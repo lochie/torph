@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type SmokeOptions = {
@@ -11,6 +12,7 @@ const DRIFT = [-0.5, 0.35, -0.2, 0.6, -0.4, 0.15, 0.5, -0.3];
 /** Leaving text curls up and away like smoke, a letter at a time; new text condenses out of the haze. */
 export function smoke({ rise = 1.4 }: SmokeOptions = {}): TorphPlugin {
   return {
+    ...classic(),
     name: "smoke",
     key: `${rise}`,
     letters: true,

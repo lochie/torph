@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { Segment, TorphPlugin } from "../../lib/text-morph/plugin";
 
 /** Longest common subsequence of two lists, as index pairs in order. */
@@ -108,6 +109,7 @@ export function redline({
   const underline = rule(added, "100%");
 
   return {
+    ...classic(),
     name: "redline",
     key: `${linger}\u0000${removed}\u0000${added}`,
     linger,
@@ -120,6 +122,8 @@ export function redline({
         : null,
     // Whole words, as an editor's changes read.
     claim: () => true,
+    touches: undefined,
+    token: undefined,
     segment: (word, { id }) => [{ id: id(word), string: word }],
     animate: {
       text: {

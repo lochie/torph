@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 import { idlePlace, placeOf, readPlace, type Place } from "../place";
 
@@ -11,6 +12,7 @@ export function ripple({
   spread = 0.06,
 }: RippleOptions = {}): TorphPlugin<Place> {
   return {
+    ...classic(),
     name: "ripple",
     key: `${spread}`,
     letters: true,

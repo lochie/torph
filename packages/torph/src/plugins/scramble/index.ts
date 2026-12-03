@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type ScrambleOptions = {
@@ -50,6 +51,7 @@ export function scramble({
     });
 
   return {
+    ...classic(),
     name: "scramble",
     key: `${glyphs}\u0000${rate}\u0000${stagger}`,
     letters: true,

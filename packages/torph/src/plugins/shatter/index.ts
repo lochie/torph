@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 import { ghost, removeAfter } from "../ghost";
 
@@ -34,6 +35,7 @@ export function shatter({ spread = 0.5 }: ShatterOptions = {}): TorphPlugin {
   const flung = (shard: (typeof SHARDS)[number], fall: number) =>
     `translate(${shard.x * spread}em, ${shard.y * spread + fall}em) rotate(${shard.turn}deg)`;
   return {
+    ...classic(),
     name: "shatter",
     key: `${spread}`,
     // Every replaced run, so groups() can't move one as a single shape in its place.

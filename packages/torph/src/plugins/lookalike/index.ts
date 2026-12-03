@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type LookalikeOptions = {
@@ -69,10 +70,13 @@ export function lookalike({
       if (steps.length === 0) resolve();
     });
   return {
+    ...classic(),
     name: "lookalike",
     key: `${families.join("\u0000")}\u0000${rate}`,
     // Every word, so letter i of the old is letter i of the new.
     claim: () => true,
+    touches: undefined,
+    token: undefined,
     segment: (word, { previous, id }) =>
       Array.from(word, (letter, i) => ({
         id: previous?.[i]?.id ?? id(),

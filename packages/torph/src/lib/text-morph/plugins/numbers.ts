@@ -33,7 +33,7 @@ const slot: KindSpec<unknown> = {
   exit: animateNumberExit,
 };
 
-const NUMBERS: TorphPlugin = {
+export const NUMBERS = {
   name: "numbers",
   touches: hasDigit,
   claim: isNumericWord,
@@ -55,7 +55,7 @@ const NUMBERS: TorphPlugin = {
       ? 1
       : null,
   kinds: { digit: slot, symbol: slot },
-};
+} satisfies TorphPlugin;
 
 /** Figures morph digit by digit, each digit sliding in its own slot, the way the value went. */
 export const numbers = () => NUMBERS;

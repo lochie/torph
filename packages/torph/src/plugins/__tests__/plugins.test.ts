@@ -73,11 +73,7 @@ function mount(
     respectReducedMotion: false,
     ...options,
     // After torph's own set, as an author adding to it would write it.
-    plugins: [
-      ...(options.plugins ?? []),
-      ...(rest ? [] : [held]),
-      ...classic(),
-    ],
+    plugins: [...(options.plugins ?? []), ...(rest ? [] : [held]), classic()],
   });
   mounted.push(morph);
   return { element, morph };

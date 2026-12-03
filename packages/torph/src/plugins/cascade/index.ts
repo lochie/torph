@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 import { lineOf, type Lines } from "../line";
 
@@ -14,6 +15,7 @@ export function cascade({
   distance = "0.35em",
 }: CascadeOptions = {}): TorphPlugin<Lines> {
   return {
+    ...classic(),
     name: "cascade",
     key: `${step}\u0000${distance}`,
     read: () => ({ lines: null }),

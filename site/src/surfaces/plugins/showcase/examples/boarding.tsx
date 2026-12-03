@@ -1,12 +1,11 @@
 import React from "react";
-import { classic } from "torph";
 import { flap } from "torph/plugins/flap";
 import { TextMorph } from "torph/react";
 import { useBeats, useCue, type Cues } from "../clock";
 import styles from "../styles.module.scss";
 import type { Example } from "./type";
 
-const PLUGINS = [flap(), ...classic()];
+const PLUGINS = [flap()];
 
 // The nearest big airport to the viewer, from their time zone: no lookup leaves the page.
 const AIRPORTS: Record<string, string> = {
@@ -145,22 +144,6 @@ export const boarding: Example = {
   id: "boarding",
   title: "Boarding pass",
   plugins: ["flap"],
-  bg: "#ff9f1c",
   beats: 7.5,
   Demo,
-  code: `import { classic } from "torph";
-import { flap } from "torph/plugins/flap";
-import { TextMorph } from "torph/react";
-
-const PLUGINS = [flap(), ...classic()];
-
-export function BoardingPass({ gate, boards, seat }) {
-  return (
-    <div className="ticket">
-      <TextMorph plugins={PLUGINS}>{gate}</TextMorph>
-      <TextMorph plugins={PLUGINS}>{boards}</TextMorph>
-      <TextMorph plugins={PLUGINS}>{seat}</TextMorph>
-    </div>
-  );
-}`,
 };

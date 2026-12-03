@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 import { went } from "../went";
 
@@ -29,6 +30,7 @@ export function sharedAxis({
         ? `translateX(calc(${distance} * ${toward}))`
         : `translateY(calc(${distance} * ${toward}))`;
   return {
+    ...classic(),
     name: "sharedAxis",
     key: `${axis}\u0000${direction}\u0000${distance}`,
     read: (_root, _style, change) => ({

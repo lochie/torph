@@ -275,3 +275,110 @@
     margin-left: auto;
   }
 }
+
+$settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+.accordion {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.item {
+  border-bottom: 1px solid var(--border);
+}
+
+.prose h3.itemHead {
+  margin: 0;
+}
+
+.itemButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.875rem 0;
+  font: inherit;
+  font-weight: 500;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 2px;
+  }
+}
+
+.plus {
+  position: relative;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--color-muted);
+
+  span {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform 350ms $settle;
+  }
+
+  span:first-child {
+    height: 1.5px;
+  }
+
+  span:last-child {
+    width: 1.5px;
+  }
+
+  [data-open] & span:first-child {
+    transform: rotate(180deg);
+  }
+
+  [data-open] & span:last-child {
+    transform: rotate(80deg) scale(0);
+  }
+}
+
+// Rows from 0fr to 1fr: a height transition to the content's own, with no measuring.
+.answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms $settle;
+
+  [data-open] > & {
+    grid-template-rows: 1fr;
+    transition-duration: 300ms;
+  }
+}
+
+.answerClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.answerBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 0.875rem;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+
+  [data-open] & {
+    opacity: 1;
+    transition: opacity 250ms ease-out 100ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plus span,
+  .answer,
+  .answerBody {
+    transition: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type StampOptions = {
@@ -36,6 +37,7 @@ export function stamp({ lift = 1.8 }: StampOptions = {}): TorphPlugin<State> {
     ];
   };
   return {
+    ...classic(),
     name: "stamp",
     key: `${lift}`,
     read: () => ({ shaken: false }),

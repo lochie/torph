@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { Segment, TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type RowsOptions = {
@@ -8,6 +9,7 @@ export type RowsOptions = {
 /** Each line is one box, known by its key, so a reordered list slides every row to its new place. */
 export function rows({ key = (line) => line }: RowsOptions = {}): TorphPlugin {
   return {
+    ...classic(),
     name: "rows",
     whole: (value, { previous, id }) => {
       // Last value's rows by key, so a row keeps its box wherever it lands.

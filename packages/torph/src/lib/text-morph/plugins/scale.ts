@@ -4,7 +4,7 @@ import { ARRIVE } from "../../utils/animate";
 const SMALL = "0.95";
 
 // The `scale` property, not an additive `transform`: it rides on whatever moves the box, and Chrome can't composite an additive animation, so text redrawn each frame squishes.
-const SCALE: TorphPlugin = {
+export const SCALE = {
   name: "scale",
   decorate: {
     text: {
@@ -30,7 +30,7 @@ const SCALE: TorphPlugin = {
             ],
     },
   },
-};
+} satisfies TorphPlugin;
 
 /** Text grows a little as it arrives and shrinks a little as it leaves, alongside whatever moves it. */
 export const scale = () => SCALE;

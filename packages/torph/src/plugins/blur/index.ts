@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 // Fitted to the reference numeric-text effect: 1.5% overshoot, settled in about half a second.
@@ -26,6 +27,7 @@ export function blur({
     `translate(${x}px, calc(${y}px ${side} ${rise})) scale(0.6) rotate(2deg)`;
 
   return {
+    ...classic(),
     name: "blur",
     key: `${amount}\u0000${rise}\u0000${stagger}`,
     ease: SPRING,

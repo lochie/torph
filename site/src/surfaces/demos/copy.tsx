@@ -4,7 +4,6 @@ import React from "react";
 import { TextMorph } from "torph/react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { blur } from "torph/plugins/blur";
-import { classic } from "torph";
 
 const states = [
   {
@@ -29,7 +28,7 @@ export const ExampleCopy = () => {
 
   return (
     <div className={styles.codeblock}>
-      <TextMorph plugins={[blur(), ...classic()]}>
+      <TextMorph plugins={[blur()]}>
         {states[currentStateIndex].label}
       </TextMorph>
     </div>

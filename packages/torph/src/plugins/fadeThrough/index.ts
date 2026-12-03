@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 // Material's emphasised decelerate: quick to arrive, slow to settle.
@@ -8,6 +9,7 @@ const OUT = 0.35;
 /** Old text fades out completely, then new text fades in, growing slightly into place: Material's fade through. */
 export function fadeThrough(): TorphPlugin {
   return {
+    ...classic(),
     name: "fadeThrough",
     // Every replaced run, so groups() can't move one as a single shape in its place.
     runs: { claim: () => true },

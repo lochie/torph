@@ -121,19 +121,37 @@ describe("the plugin list under debug", () => {
   });
 
   it("names a plugin whose motion one in front of it takes", () => {
-    const [message] = warnings([...classic(), rising("behind")], ["a", "a b"]);
+    const [message] = warnings([classic(), rising("behind")], ["a", "a b"]);
     expect(message).toContain("behind()'s enter never run");
-    expect(message).toContain("fade()");
+    expect(message).toContain("classic()");
   });
 
   it("stays quiet when yours comes first", () => {
-    expect(warnings([rising("ahead"), ...classic()], ["a", "a b"])).toEqual([]);
+    expect(warnings([rising("ahead"), classic()], ["a", "a b"])).toEqual([]);
   });
 
   it("says when nothing rolls a figure", () => {
     const [message] = warnings([rising("alone")], ["Total 1", "Total 2"]);
     expect(message).toContain('nothing rolls "1"');
-    expect(message).toContain("...classic()");
+    expect(message).toContain("spread classic()");
+  });
+
+  const cut: TorphPlugin = {
+    ...classic(),
+    name: "cut",
+    claim: () => true,
+    segment: (word, { id }) => [{ id: id(word), string: word }],
+  };
+
+  it("says when a plugin cutting its own words keeps classic()'s figure gate", () => {
+    const [message] = warnings([cut], ["a", "b"]);
+    expect(message).toContain("cut() claims words of its own");
+  });
+
+  it("stays quiet once that gate is reset", () => {
+    expect(
+      warnings([{ ...cut, touches: undefined, token: undefined }], ["a", "b"]),
+    ).toEqual([]);
   });
 
   it("leaves a deliberate cut of the default set alone", () => {

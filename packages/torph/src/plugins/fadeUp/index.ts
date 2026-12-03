@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type FadeUpOptions = {
@@ -16,6 +17,7 @@ export function fadeUp({
   const delay = (index: number, count: number, duration: number) =>
     index * Math.min(stagger, 1 / 3 / Math.max(1, count - 1)) * duration;
   return {
+    ...classic(),
     name: "fadeUp",
     key: `${distance}\u0000${stagger}`,
     // Every replaced run, so groups() can't move one as a single shape in its place.

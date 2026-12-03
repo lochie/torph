@@ -27,7 +27,8 @@ Then, on any instance with `debug` on, the first hook that reads layout logs a w
 
 It also checks the plugin list, once per warning:
 
-- A plugin whose motion never runs, because one in front of it moves the same text. List yours before `...classic()`.
-- A figure nothing rolls, when the list leaves out `...classic()` and none of your plugins handles numbers.
+- A plugin whose motion never runs, because one in front of it moves the same text.
+- A plugin that claims words of its own but keeps `classic()`'s `touches` and `token`.
+- A figure nothing rolls, when no plugin in the list builds on `classic()` or handles numbers.
 
 The checks live in their own import, so they cost nothing unless you load them.

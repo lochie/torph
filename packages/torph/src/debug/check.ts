@@ -13,24 +13,33 @@ function warn(message: string) {
   console.warn(`torph: ${message}`);
 }
 
-/** Warns when a plugin's motion is taken by one in front of it, or a figure has nothing to roll it. */
+/** Warns when a plugin's motion is taken by one in front of it, its word cutting is half classic()'s, or a figure has nothing to roll it. */
 export function check(
   plugins: readonly AnyPlugin[],
   value: string,
   segments: Segment[],
 ) {
-  const own = new Set(classic());
-  // As the engine resolves a hook: a kind's last declarer moves it by `kinds`, the rest by `animate`.
+  const own = classic();
+  // As the engine resolves a hook: `animate` first, then `kinds` for a kind's last declarer.
   const owners = new Map<string, AnyPlugin>();
   for (const plugin of plugins)
     for (const kind of Object.keys(plugin.kinds ?? {}))
       owners.set(kind, plugin);
-  const set = (plugin: AnyPlugin, kind: string) =>
-    owners.get(kind) === plugin ? plugin.kinds?.[kind] : plugin.animate?.[kind];
+  const has = (plugin: AnyPlugin, kind: string, hook: (typeof HOOKS)[number]) =>
+    !!plugin.animate?.[kind]?.[hook] ||
+    (owners.get(kind) === plugin && !!plugin.kinds?.[kind]?.[hook]);
 
   plugins.forEach((plugin, i) => {
-    // classic()'s are there to be overridden.
-    if (own.has(plugin)) return;
+    if (
+      plugin.claim &&
+      plugin.claim !== own.claim &&
+      (plugin.touches === own.touches || plugin.token === own.token)
+    )
+      warn(
+        `${plugin.name}() claims words of its own but keeps classic()'s touches and token, which only fit figures. Set both, or set them to undefined.`,
+      );
+    // classic() is there to be overridden.
+    if (plugin === own) return;
     const front = new Set<string>();
     const lost: string[] = [];
     const kinds = new Set([
@@ -39,10 +48,10 @@ export function check(
     ]);
     for (const kind of kinds)
       for (const hook of HOOKS) {
-        if (!set(plugin, kind)?.[hook]) continue;
+        if (!has(plugin, kind, hook)) continue;
         const taker = plugins
           .slice(0, i)
-          .find((other) => set(other, kind)?.[hook]);
+          .find((other) => has(other, kind, hook));
         if (!taker) continue;
         front.add(`${taker.name}()`);
         lost.push(kind === "text" ? hook : `${kind} ${hook}`);
@@ -53,11 +62,10 @@ export function check(
       );
   });
 
-  if (plugins.some((plugin) => own.has(plugin) || plugin.whole || plugin.tween))
-    return;
+  if (plugins.some((plugin) => plugin.whole || plugin.tween)) return;
   const figure = value.split(/\s+/).find(isNumericWord);
   if (figure && !segments.some((segment) => segment.kind))
     warn(
-      `nothing rolls "${figure}", so it changes as plain text. To keep torph's own look, add ...classic() after your plugins.`,
+      `nothing rolls "${figure}", so it changes as plain text. To keep torph's own look, spread classic() into your plugin.`,
     );
 }

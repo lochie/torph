@@ -42,11 +42,7 @@ function mount(
     respectReducedMotion: false,
     ...options,
     // After torph's own set, as an author adding to it would write it.
-    plugins: [
-      ...(options.plugins ?? []),
-      ...(rest ? [] : [held]),
-      ...classic(),
-    ],
+    plugins: [...(options.plugins ?? []), ...(rest ? [] : [held]), classic()],
   });
   mounted.push(morph);
   return { element, morph };
@@ -79,6 +75,43 @@ describe("animate overrides", () => {
     morph.update("$5");
     morph.update("$10");
     expect(calls).toEqual([]);
+  });
+});
+
+describe("a plugin spread over classic()", () => {
+  it("keeps classic()'s hooks it doesn't set", () => {
+    const entered: string[] = [];
+    const rise: TorphPlugin = {
+      ...classic(),
+      name: "rise",
+      animate: {
+        text: { enter: (box) => void entered.push(box.textContent!) },
+      },
+    };
+    const element = document.createElement("span");
+    document.body.appendChild(element);
+    const morph = new TextMorph({
+      element,
+      duration: 30,
+      respectReducedMotion: false,
+      plugins: [rise, held],
+    });
+    mounted.push(morph);
+    morph.update("hello world");
+    const fading: string[] = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (this: Element, frames, options) {
+      if (JSON.stringify(frames).includes('"opacity":0'))
+        fading.push(this.textContent!);
+      return animate.call(this, frames, options);
+    };
+    try {
+      morph.update("hello there");
+    } finally {
+      Element.prototype.animate = animate;
+    }
+    expect(entered.join("")).toContain("there");
+    expect(fading.join("")).toContain("world");
   });
 });
 

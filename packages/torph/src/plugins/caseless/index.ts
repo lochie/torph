@@ -1,11 +1,14 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 /** A letter that only changes case keeps its box, and pops to the new one in place. */
 export function caseless(): TorphPlugin {
   return {
+    ...classic(),
     name: "caseless",
     fold: (char) => char.toLowerCase(),
-    affinity: (a, b) => (a.toLowerCase() === b.toLowerCase() ? 1 : null),
+    affinity: (a, b) =>
+      a.toLowerCase() === b.toLowerCase() ? 1 : classic().affinity(a, b),
     animate: {
       text: {
         persist: (box, { was, delta, from, duration, ease, animate }) => {

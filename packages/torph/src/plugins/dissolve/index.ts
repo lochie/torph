@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type DissolveOptions = {
@@ -16,6 +17,7 @@ export function dissolve({ grain = 0.3 }: DissolveOptions = {}): TorphPlugin {
     maskSize: `${size}em ${size}em`,
   });
   return {
+    ...classic(),
     name: "dissolve",
     key: `${grain}`,
     letters: true,

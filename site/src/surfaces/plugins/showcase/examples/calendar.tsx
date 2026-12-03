@@ -1,5 +1,4 @@
 import type React from "react";
-import { classic } from "torph";
 import { blur } from "torph/plugins/blur";
 import { mask } from "torph/plugins/mask";
 import { TextMorph } from "torph/react";
@@ -7,8 +6,8 @@ import { useBeats, useCue, type Cues } from "../clock";
 import styles from "../styles.module.scss";
 import type { Example } from "./type";
 
-const DAY = [blur(), ...classic()];
-const EVENTS = [mask(), ...classic()];
+const DAY = [blur()];
+const EVENTS = [mask()];
 const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
 
 // [weekday index, date, the day's events]
@@ -63,25 +62,6 @@ export const calendar: Example = {
   id: "calendar",
   title: "Calendar",
   plugins: ["blur", "mask"],
-  bg: "#5b5bf0",
   beats: 7,
   Demo,
-  code: `import { classic } from "torph";
-import { blur } from "torph/plugins/blur";
-import { mask } from "torph/plugins/mask";
-import { TextMorph } from "torph/react";
-
-const DAY = [blur(), ...classic()];
-const EVENTS = [mask(), ...classic()];
-
-export function Day({ date, events }) {
-  return (
-    <div className="day">
-      <TextMorph plugins={DAY}>{date}</TextMorph>
-      <TextMorph plugins={EVENTS}>
-        {events.map((e) => \`\${e.time}  \${e.title}\`).join("\\n")}
-      </TextMorph>
-    </div>
-  );
-}`,
 };

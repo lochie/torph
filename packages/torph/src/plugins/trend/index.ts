@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type TrendOptions = {
@@ -18,6 +19,7 @@ export function trend({
   down = "#ff6b6b",
 }: TrendOptions = {}): TorphPlugin<string | null> {
   return {
+    ...classic(),
     name: "trend",
     key: `${up}\u0000${down}`,
     read: (_root, _style, { from, to }) => {
@@ -31,6 +33,7 @@ export function trend({
     idle: null,
     // Alongside whatever moves the box, so the numbers' own slide still runs.
     decorate: {
+      ...classic().decorate,
       "*": {
         enter: (box, { state, duration }) =>
           state

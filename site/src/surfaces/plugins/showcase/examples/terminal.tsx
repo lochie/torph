@@ -1,4 +1,3 @@
-import { classic } from "torph";
 import { scramble } from "torph/plugins/scramble";
 import { typewriter } from "torph/plugins/typewriter";
 import { TextMorph } from "torph/react";
@@ -6,8 +5,8 @@ import { useBeats, useCue, type Cues } from "../clock";
 import styles from "../styles.module.scss";
 import type { Example } from "./type";
 
-const TYPED = [typewriter({ keystroke: 40 }), ...classic()];
-const HASH = [scramble(), ...classic()];
+const TYPED = [typewriter({ keystroke: 40 })];
+const HASH = [scramble()];
 
 type Run = { command: string; hash: string; status: string; done: boolean };
 const CUES: Cues<Run> = [
@@ -82,24 +81,6 @@ export const terminal: Example = {
   id: "terminal",
   title: "Terminal",
   plugins: ["typewriter", "scramble"],
-  bg: "#ffa6c9",
   beats: 10,
   Demo,
-  code: `import { classic } from "torph";
-import { scramble } from "torph/plugins/scramble";
-import { typewriter } from "torph/plugins/typewriter";
-import { TextMorph } from "torph/react";
-
-const TYPED = [typewriter(), ...classic()];
-const HASH = [scramble(), ...classic()];
-
-export function Terminal({ command, hash, status }) {
-  return (
-    <pre className="terminal">
-      <TextMorph plugins={TYPED}>{command}</TextMorph>
-      <TextMorph plugins={HASH}>{hash}</TextMorph>
-      <TextMorph plugins={TYPED}>{status}</TextMorph>
-    </pre>
-  );
-}`,
 };

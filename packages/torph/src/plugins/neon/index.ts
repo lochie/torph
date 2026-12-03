@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type NeonOptions = {
@@ -17,6 +18,7 @@ export function neon({
       ? `0 0 ${0.1 * strength}em ${color}, 0 0 ${0.4 * strength}em ${color}`
       : "none";
   return {
+    ...classic(),
     name: "neon",
     key: color,
     // Every replaced run, so groups() can't move one as a single shape in its place.

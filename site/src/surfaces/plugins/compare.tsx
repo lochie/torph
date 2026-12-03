@@ -1,5 +1,5 @@
 import React from "react";
-import { classic, type TorphPlugin } from "torph";
+import type { TorphPlugin } from "torph";
 import { TextMorph } from "torph/react";
 
 import styles from "./styles.module.scss";
@@ -36,7 +36,7 @@ export const Rows = ({
       <TextMorph
         className={morph}
         duration={duration}
-        plugins={[...plugins, ...classic()]}
+        plugins={plugins}
       >
         {value}
       </TextMorph>

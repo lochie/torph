@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type WaveOptions = {
@@ -16,6 +17,7 @@ export function wave({
     index * Math.min(stagger, 0.3 / Math.max(1, count - 1)) * duration;
 
   return {
+    ...classic(),
     name: "wave",
     key: `${height}\u0000${stagger}`,
     // Underdamped, so each letter lands with a little bounce.

@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type RollOptions = {
@@ -13,6 +14,7 @@ const LENS = "perspective(12em)";
 export function roll({ direction = "up" }: RollOptions = {}): TorphPlugin {
   const turn = direction === "up" ? 90 : -90;
   return {
+    ...classic(),
     name: "roll",
     key: direction,
     whole: (value, { id }) =>

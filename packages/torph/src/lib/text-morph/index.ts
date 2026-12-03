@@ -35,7 +35,6 @@ import {
 import { animateEnterOrPersist } from "./utils/animate";
 import {
   type AnyPlugin,
-  type HookSet,
   type Hooks,
   type Motion,
   type MotionContext,
@@ -127,6 +126,10 @@ function replacements(
   }
   return pairs;
 }
+
+/** Moves text its `claim` didn't cut, so `touches` can't say whether it reads. */
+const movesText = (plugin: AnyPlugin) =>
+  !!(plugin.animate || plugin.decorate || plugin.runs);
 
 /** Every glyph the slots of these plugins can hold, or null if none has a slot. */
 function slotInk(plugins: readonly AnyPlugin[]) {
@@ -1231,6 +1234,7 @@ export class TextMorph {
     for (const plugin of this.plugins) {
       const involved =
         !plugin.touches ||
+        movesText(plugin) ||
         plugin.touches(value) ||
         this.previousSegments.some(
           (s) => s.kind && this.owners.get(s.kind) === plugin,
@@ -1409,21 +1413,25 @@ export class TextMorph {
     >,
   ) {
     for (const plugin of this.plugins) {
-      const decorate = plugin.decorate;
-      const hook = (decorate?.[kind] ?? decorate?.["*"])?.[name];
-      if (!hook) continue;
-      const ctx = {
-        ...base,
-        kind,
-        line: scene.line,
-        duration: this.options.duration!,
-        ease: this.options.ease!,
-        signal: this.abort!.signal,
-        state: scene.states.get(plugin),
-      };
-      this.wait(
-        this.guard(() => hook(box, ctx), plugin, "decorate", kind, name),
-      );
+      // Both, so a `"*"` spread over another plugin's kind-specific one doesn't silence it.
+      for (const hook of [
+        plugin.decorate?.[kind]?.[name],
+        plugin.decorate?.["*"]?.[name],
+      ]) {
+        if (!hook) continue;
+        const ctx = {
+          ...base,
+          kind,
+          line: scene.line,
+          duration: this.options.duration!,
+          ease: this.options.ease!,
+          signal: this.abort!.signal,
+          state: scene.states.get(plugin),
+        };
+        this.wait(
+          this.guard(() => hook(box, ctx), plugin, "decorate", kind, name),
+        );
+      }
     }
   }
 
@@ -1528,27 +1536,18 @@ export class TextMorph {
     }
   }
 
-  /** The hook set a plugin gives a kind: its own, if it owns the kind, else its override. */
-  private setFor(
-    plugin: AnyPlugin,
-    kind: string,
-  ): HookSet<unknown> | undefined {
-    return this.owners.get(kind) === plugin
-      ? plugin.kinds?.[kind]
-      : plugin.animate?.[kind];
-  }
-
   /** A box's hook: the first plugin's, in order, with one for its kind, else the engine's own. */
   private hook<Name extends keyof Hooks<unknown>>(
     kind: string,
     name: Name,
   ): [AnyPlugin, Hooks<unknown>[Name], string] | undefined {
     for (const plugin of this.plugins) {
-      const hook = this.setFor(plugin, kind)?.[name];
-      if (hook) {
-        const section = this.owners.get(kind) === plugin ? "kinds" : "animate";
-        return [plugin, hook, section];
-      }
+      // `animate` over `kinds`, hook by hook: a plugin spread over another can restyle a kind it owns.
+      const override = plugin.animate?.[kind]?.[name];
+      if (override) return [plugin, override, "animate"];
+      const own =
+        this.owners.get(kind) === plugin && plugin.kinds?.[kind]?.[name];
+      if (own) return [plugin, own, "kinds"];
     }
   }
 

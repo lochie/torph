@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 // Prefix, the run from the first digit to the last, suffix.
@@ -31,6 +32,7 @@ export function countup({
   steps = 24,
 }: CountupOptions = {}): TorphPlugin {
   return {
+    ...classic(),
     name: "countup",
     key: `${time}\u0000${steps}`,
     tween: (from, to) => {

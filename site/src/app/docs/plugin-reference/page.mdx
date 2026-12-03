@@ -13,9 +13,9 @@ Every type here is exported from `torph`. The [guide](/docs/writing-plugins) exp
 | --- | --- |
 | `name` | Required, unique, with no NULL characters. It namespaces the plugin's ids. |
 | `key` | The plugin's options as a string. The morph is rebuilt when it changes. |
-| `animate` | Hooks for kinds the plugin doesn't own, by kind: `"text"` for plain text, or another plugin's kind. `slot` and `ink` on `"text"` mask plain text. |
-| `kinds` | Hooks for kinds the plugin's own segments carry, with `slot` and `ink`. |
-| `decorate` | Hooks that run alongside whatever moves a box, by kind or `"*"`. |
+| `animate` | Hooks by kind: `"text"` for plain text, or another plugin's kind. They go before the plugin's own `kinds`, hook by hook. `slot` and `ink` on `"text"` mask plain text. |
+| `kinds` | Hooks for kinds the plugin's own segments carry, with `slot` and `ink`. `classic()` keeps its fade here, under `"text"`, so a plugin spread over it can replace one hook. |
+| `decorate` | Hooks that run alongside whatever moves a box, by kind and `"*"`. Both run. |
 | `runs` | `claim(run, side)`, with optional `enter` and `exit`, to move a run of replaced text as one shape. |
 | `claim(word, ctx)` | Whether this plugin cuts up `word`. The first plugin to claim a word gets it. |
 | `segment(word, ctx)` | Cuts a claimed word into segments. |

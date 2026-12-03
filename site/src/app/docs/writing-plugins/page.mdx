@@ -1,19 +1,19 @@
-import { InterruptDemo, RiseDemo } from "@/surfaces/docs";
+import { Accordion, ExtendDemo, Item, PopDemo } from "@/surfaces/docs";
 
 export const metadata = {
   title: "Writing a plugin • Torph",
-  description: "Write a torph plugin: motion hooks, smooth interruption, masks, cutting text up and reading layout.",
+  description: "Write a torph plugin: motion hooks, masks, cutting text up and reading layout.",
 };
 
 # Writing a plugin
 
-A plugin is an object with a `name` and the hooks it needs. This one makes new text rise as it fades in:
+A plugin is an object with a `name` and the hooks it needs. This one grows text in out of a blur as it arrives, and shrinks it back into one as it leaves:
 
 ```ts
 import type { TorphPlugin } from "torph";
 
-export const rise: TorphPlugin = {
-  name: "rise",
+export const pop: TorphPlugin = {
+  name: "pop",
   animate: {
     text: {
       enter: (box, { delta, duration, ease, animate }) => [
@@ -21,12 +21,25 @@ export const rise: TorphPlugin = {
           box,
           [
             {
-              transform: `translate(${delta.x}px, ${delta.y + 8}px)`,
+              transform: `translate(${delta.x}px, ${delta.y}px) scale(0)`,
+              filter: "blur(8px)",
               opacity: 0,
             },
-            { transform: "none", opacity: 1 },
+            { transform: "none", filter: "none", opacity: 1 },
           ],
           { duration, easing: ease, fill: "backwards" },
+        ),
+      ],
+      exit: (box, { delta, duration, ease, animate }) => [
+        animate(
+          box,
+          {
+            transform: `translate(${delta.x}px, ${delta.y}px) scale(0)`,
+            filter: "blur(8px)",
+            opacity: 0,
+            offset: 1,
+          },
+          { duration, easing: ease, fill: "both" },
         ),
       ],
     },
@@ -34,15 +47,38 @@ export const rise: TorphPlugin = {
 };
 ```
 
-Use it like any other plugin, in front of `classic()`:
-
 ```tsx
-<TextMorph plugins={[rise, ...classic()]}>{status}</TextMorph>
+<TextMorph plugins={[pop]}>{status}</TextMorph>
 ```
 
-<RiseDemo />
+<PopDemo />
+
+On its own, a plugin starts from the bare engine: staying text slides, and moves only through the hooks you give it.
 
 Every plugin on the [plugins page](/plugins) shows its source, and most are short enough to read as examples.
+
+## Extending the default look
+
+To change one part of torph's own look and keep the rest, spread `classic()` first:
+
+```ts
+import { classic, type TorphPlugin } from "torph";
+
+export const pop: TorphPlugin = {
+  ...classic(),
+  name: "pop",
+  animate: { text: { enter, exit } }, // as above
+};
+
+// or, from the plugin above
+<TextMorph plugins={[{ ...classic(), ...pop }]}>{status}</TextMorph>
+```
+
+Your hooks replace only the ones they match. Words still pop in and out, while figures roll digit by digit, and each change grows and shrinks a little as it moves:
+
+<ExtendDemo />
+
+Every plugin on the plugins page is built this way. For `kinds` or `decorate` of your own, spread classic's in too, as a spread replaces a whole field: `kinds: { ...classic().kinds, card }`.
 
 ## How a morph runs
 
@@ -69,8 +105,6 @@ A hook you leave out falls through to the next plugin's, and in the end to torph
 
 Each box is already at its new place in the layout when a hook runs. `ctx.delta` is how far it has to be moved back to look like it hasn't moved yet, so a slide starts at `translate(delta)` and ends at `none`. For a leaving box, `delta` is where it ends up as the line closes around it.
 
-Animate with `fill: "backwards"` on enter and persist, so the box holds its first keyframe through any delay, and `fill: "both"` on exit, so it doesn't flash back before it's removed.
-
 ### Staggering
 
 `ctx.index` is the box's place in reading order among the boxes on its side. `ctx.arriving` and `ctx.leaving` count them. Delay by `index` for a stagger, and cap it by the count so long text doesn't take forever:
@@ -78,22 +112,6 @@ Animate with `fill: "backwards"` on enter and persist, so the box holds its firs
 ```ts
 const delay = index * Math.min(0.04, 1 / 3 / Math.max(1, arriving - 1)) * duration;
 ```
-
-### Finishing
-
-Return the animations a hook starts, or a promise. The morph completes once they all settle. Anything that isn't a Web Animation, like a `requestAnimationFrame` loop, should stop when `ctx.signal` aborts, which happens when the next morph interrupts this one.
-
-## Smooth interruptions
-
-Values often change faster than a morph takes: a counter ticking, someone clicking twice. The next morph starts while boxes are still moving.
-
-Start motion with `ctx.animate(element, keyframes, options)` rather than `element.animate`. It cancels what the element was running and starts the new motion from where the element is on screen, not from your first keyframe. Click both rows below quickly:
-
-<InterruptDemo />
-
-The top row restarts each slide from its first keyframe and jumps. The bottom row picks up where it was. There's nothing more to do: use `ctx.animate` for every box and inner box you move.
-
-`ctx.from` holds where the box was when it was interrupted, as `tx`, `ty` and `opacity`, if you need it yourself.
 
 ## Leaving text
 
@@ -131,10 +149,10 @@ The mask reaches a little past the line, far enough for the glyphs you list in `
 By default, torph matches text word by word, and splits a changed word into the letters it shares with the old one.
 
 - `letters: true` gives every letter its own box, so each one moves on its own.
-- `claim(word)` and `segment(word, ctx)` take over the words you claim. Return the pieces as segments, `{ id, string }`.
+- `claim(word)` and `segment(word, ctx)` take over the words you claim. Return the pieces as segments, `{ id, string }`. Built on `classic()`, set `touches` and `token` too, even to `undefined`: classic's only fit figures.
 - `whole(value, ctx)` cuts up the whole value at once, instead of the word-by-word match. Return `null` to leave a value to the usual match.
 
-A segment's `id` is how torph knows it's the same text from one value to the next. Reuse the id of a piece in `ctx.previous` to keep its box, and mint new ones with `ctx.id()`. Never make up ids yourself: two pieces with one id lose text.
+A segment's `id` is how torph knows it's the same text from one value to the next. Reuse a piece's id from `ctx.previous` to keep its box.
 
 This plugin swaps every changed word whole, instead of morphing its letters:
 
@@ -174,19 +192,52 @@ A run you claim with no hook for its side goes back to its boxes' own hooks. Giv
 
 ## Reading the page
 
-Hooks only write. Reading layout in a hook, like `getBoundingClientRect`, forces the browser to lay out again for every box.
-
-Measure in `read(root, style, change)` instead. It runs once per morph, before anything changes, and what it returns reaches every hook as `ctx.state`. `idle` is the state when `read` is skipped. `prepare(root, state)` is for writes that change layout, before torph measures.
+`read(root, style, change)` runs once per morph, before anything changes, and what it returns reaches every hook as `ctx.state`. `idle` is the state when `read` is skipped. `prepare(root, state)` makes writes that change layout, before torph measures.
 
 ## Options
 
 Write a plugin with options as a function, and set `key` to its options as a string. torph rebuilds the morph only when a plugin's name or key changes, so a new object on every render is fine:
 
 ```ts
-export function rise({ distance = 8 } = {}): TorphPlugin {
-  return { name: "rise", key: `${distance}`, ... };
+export function pop({ blur = 8 } = {}): TorphPlugin {
+  return { name: "pop", key: `${blur}`, ... };
 }
 ```
+
+## Troubleshooting
+
+<Accordion>
+<Item title="My animation jumps when the text changes again">
+
+Start it with `ctx.animate(box, ...)` instead of `box.animate(...)`.
+
+</Item>
+<Item title="A box shows before its delay, or flashes back as it leaves">
+
+Use `fill: "backwards"` on enter and persist, and `fill: "both"` on exit.
+
+</Item>
+<Item title="The morph ends before my animation does">
+
+Return the animations your hook starts, or a promise for them.
+
+</Item>
+<Item title={<>My <code>requestAnimationFrame</code> loop keeps running</>}>
+
+Stop it when `ctx.signal` aborts.
+
+</Item>
+<Item title="Morphs are slow with a lot of text">
+
+Move layout reads, like `getBoundingClientRect`, out of your hooks and into `read`, then use `ctx.state`.
+
+</Item>
+<Item title="Text goes missing">
+
+Mint ids with `ctx.id()`, or reuse one from `ctx.previous`, instead of making them up.
+
+</Item>
+</Accordion>
 
 ## More
 

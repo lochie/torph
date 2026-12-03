@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type FlapOptions = {
@@ -57,10 +58,13 @@ export function flap({
   };
 
   return {
+    ...classic(),
     name: "flap",
     key: `${glyphs}\u0000${flips}`,
     // Every word, so each keeps its places: letter i of the old word is letter i of the new.
     claim: () => true,
+    touches: undefined,
+    token: undefined,
     segment: (word, { previous, id }) =>
       Array.from(word, (letter, i) => ({
         id: previous?.[i]?.id ?? id(),

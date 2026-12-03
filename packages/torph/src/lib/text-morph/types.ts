@@ -6,6 +6,6 @@ export interface TextMorphOptions extends BaseMorphOptions {
   /** Fraction digits for a numeric value. Ignored for strings. */
   decimals?: number;
   onAnimationCancel?: () => void;
-  /** In order, earlier ones first; set, it replaces torph's own `classic()` set, and `[]` is the engine alone. */
+  /** In order, earlier ones first; set, it replaces `[classic()]`, and `[]` is the engine alone. */
   plugins?: readonly AnyPlugin[];
 }

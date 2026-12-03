@@ -9,15 +9,12 @@ type Clock = {
   /** Beats since the example started, unlooped. */
   total: number;
   beatMs: number;
-  /** Design units (1000 to the frame's width) to CSS pixels. */
-  unit: number;
 };
 
 const ClockContext = React.createContext<Clock>({
   beat: 0,
   total: 0,
   beatMs: BEAT,
-  unit: 0.8,
 });
 
 export const useClock = () => React.useContext(ClockContext);
@@ -46,19 +43,7 @@ export const Timeline = ({
   className?: string;
   children: React.ReactNode;
 }) => {
-  const ref = React.useRef<HTMLDivElement>(null);
   const [step, setStep] = React.useState(0);
-  const [unit, setUnit] = React.useState(0.8); // the frame lays out at 800px: right before the observer reports
-
-  React.useEffect(() => {
-    const frame = ref.current;
-    if (!frame) return;
-    const observer = new ResizeObserver(([entry]) =>
-      setUnit(entry!.contentRect.width / 1000),
-    );
-    observer.observe(frame);
-    return () => observer.disconnect();
-  }, []);
 
   const held = React.useRef(step);
   React.useEffect(() => {
@@ -81,13 +66,12 @@ export const Timeline = ({
       beat: (step % (beats * STEPS)) / STEPS,
       total: step / STEPS,
       beatMs: BEAT,
-      unit,
     }),
-    [step, beats, unit],
+    [step, beats],
   );
 
   return (
-    <div ref={ref} className={className}>
+    <div className={className}>
       <ClockContext.Provider value={clock}>{children}</ClockContext.Provider>
     </div>
   );

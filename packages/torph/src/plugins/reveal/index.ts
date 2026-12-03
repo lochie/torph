@@ -1,3 +1,4 @@
+import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
 export type RevealOptions = {
@@ -8,10 +9,13 @@ export type RevealOptions = {
 /** Each place keeps its box, and turns over in place to its new character: a masked value revealed. */
 export function reveal({ stagger = 0.08 }: RevealOptions = {}): TorphPlugin {
   return {
+    ...classic(),
     name: "reveal",
     key: `${stagger}`,
     // Every word, so character i of the old is character i of the new.
     claim: () => true,
+    touches: undefined,
+    token: undefined,
     segment: (word, { previous, id }) =>
       Array.from(word, (char, i) => ({
         id: previous?.[i]?.id ?? id(),

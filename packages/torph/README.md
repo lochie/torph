@@ -39,13 +39,12 @@ morph.update("Hello World");
 
 ## Plugins
 
-A plugin changes how text is cut up and how it moves. Put one in front of `classic()`, torph's default set:
+A plugin changes how text is cut up and how it moves. Each builds on `classic()`, torph's own look, and changes only what it's about:
 
 ```tsx
-import { classic } from "torph";
 import { mask } from "torph/plugins/mask";
 
-<TextMorph plugins={[mask(), ...classic()]}>{headline}</TextMorph>;
+<TextMorph plugins={[mask()]}>{headline}</TextMorph>;
 ```
 
 See every plugin moving on the [plugins page](https://torph.lochie.me/plugins).

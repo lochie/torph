@@ -10,13 +10,15 @@ import { Header } from "@/components/header";
 import { SECTIONS } from "./pages";
 import styles from "./styles.module.scss";
 
+export { Accordion, Item } from "./accordion";
+
 export {
   EngineAloneDemo,
+  ExtendDemo,
   HelloDemo,
-  InterruptDemo,
   NumbersDemo,
-  PluginOrderDemo,
-  RiseDemo,
+  OverrideDemo,
+  PopDemo,
 } from "./examples";
 
 export const Code = ({ code }: { code: string }) => <CodeBlock code={code} />;

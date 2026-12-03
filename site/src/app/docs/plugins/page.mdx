@@ -1,4 +1,4 @@
-import { EngineAloneDemo, PluginOrderDemo } from "@/surfaces/docs";
+import { EngineAloneDemo, OverrideDemo } from "@/surfaces/docs";
 import { GROUPS } from "@/surfaces/plugins/catalog";
 
 export const metadata = {
@@ -11,30 +11,35 @@ export const metadata = {
 A plugin changes how a value is cut into pieces, how those pieces move, or both. Each one is its own import, so you only ship the ones you use.
 
 ```tsx
-import { classic } from "torph";
 import { mask } from "torph/plugins/mask";
 
-<TextMorph plugins={[mask(), ...classic()]}>{headline}</TextMorph>;
+<TextMorph plugins={[mask()]}>{headline}</TextMorph>;
 ```
 
-## The default set
+## torph's own look
 
-torph's own look is a set of plugins too, `classic()`:
+With no `plugins` option, torph runs `classic()`, its own look as one plugin. It's made of four parts:
 
 - `numbers()` rolls figures by place value.
 - `groups()` moves a long run of replaced text as one piece.
 - `fade()` fades text in as it arrives and out as it leaves.
 - `scale()` adds the slight shrink as it does.
 
-With no `plugins` option, that set runs. Set `plugins` and your list replaces it, so to add to torph's look, spread `classic()` after yours.
+Every plugin here builds on `classic()`, and changes only what it's about: `mask()` still rolls figures. Set `plugins` and your list replaces the default, so a plugin you write starts from the bare engine unless it [extends the default look](/docs/writing-plugins#extending-the-default-look).
 
-## Order matters
+## Changing a plugin
 
-Plugins run in the order you list them. The first plugin with a hook for a piece of text moves it, and the first plugin that claims a word cuts it up. Put yours first, so it wins over the classic ones:
+A plugin is a plain object. Spread it and override what you want different:
 
-<PluginOrderDemo />
+```tsx
+import { blur } from "torph/plugins/blur";
 
-In the second row, `fade()` comes first and handles arriving text, so `mask()` never gets a turn. The [mix demo](/plugins#mix) shows which plugins override which, for any combination.
+plugins={[{ ...blur(), letters: false }]} // whole words, not letter by letter
+```
+
+<OverrideDemo />
+
+List several and they run in order: the first plugin with a hook for a piece of text moves it, and the first that claims a word cuts it up.
 
 ## Leaving parts out
 
