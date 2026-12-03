@@ -120,8 +120,6 @@
 .morph {
   font-size: 1.375rem;
   color: #fff;
-  // From cap height to baseline, so the letters themselves sit in the middle of the stage.
-  text-box: trim-both cap alphabetic;
 }
 
 .mono {

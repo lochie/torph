@@ -57,21 +57,12 @@ $well: #262626;
   background: #131313;
 }
 
-// Laid out at DESIGN px and zoomed to fit (--fit from the tile's width), so it never reflows.
-// `zoom`, not a scale transform: under a scaled ancestor Chrome draws moving text soft and shifts its neighbours at rest.
+// Drawn at the tile's own size, not scaled: its parts are sized in units of the frame. A scale
+// transform drew moving text soft in Chrome, and Safari's `zoom` sized the text twice.
 .lift {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 800px;
-  height: 800px;
+  inset: 0;
   overflow: hidden;
-  zoom: var(--fit, 0.4);
-
-  // From the first paint, before the script's --fit: the server's HTML would otherwise show a frame at 0.4.
-  @supports (zoom: calc(1px / 1px)) {
-    zoom: #{"calc(100cqw / 800px)"}; // typed arithmetic, which Sass would try to evaluate
-  }
 }
 
 // A tile's demo on its own elsewhere: centred, zoomed to the box, its margin cropped.
@@ -85,8 +76,10 @@ $well: #262626;
 
   .lift {
     position: relative;
+    inset: auto;
     flex: none;
-    zoom: var(--fit, 0.4);
+    width: var(--frame, 0px);
+    height: var(--frame, 0px);
   }
 }
 

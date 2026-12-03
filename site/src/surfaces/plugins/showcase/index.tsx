@@ -4,8 +4,8 @@ import { Timeline } from "./clock";
 import { EXAMPLES, type Example } from "./examples";
 import styles from "./styles.module.scss";
 
-// The frame always lays out at this size and is only ever zoomed: resizing it mid-morph would leave torph's pinned pixels behind.
-const DESIGN = 800; // px, matches .lift in the stylesheet
+// The size a demo is designed at; its parts are sized in units of the frame, so it draws at any size.
+const DESIGN = 800; // px
 
 /** Plays only on screen. */
 const useVisible = (ref: React.RefObject<HTMLElement | null>) => {
@@ -25,16 +25,6 @@ const useVisible = (ref: React.RefObject<HTMLElement | null>) => {
 const Tile = ({ example }: { example: Example }) => {
   const ref = React.useRef<HTMLDivElement>(null);
   const visible = useVisible(ref);
-
-  React.useEffect(() => {
-    const tile = ref.current;
-    if (!tile) return;
-    const observer = new ResizeObserver(([entry]) =>
-      tile.style.setProperty("--fit", `${entry!.contentRect.width / DESIGN}`),
-    );
-    observer.observe(tile);
-    return () => observer.disconnect();
-  }, []);
   const { Demo } = example;
   return (
     <div ref={ref} className={styles.tile}>
@@ -70,8 +60,8 @@ export const ShowcaseFrame = ({ id }: { id: Example["id"] }) => {
     if (!host) return;
     const observer = new ResizeObserver(() =>
       host.style.setProperty(
-        "--fit",
-        `${Math.min(host.offsetWidth, host.offsetHeight) / CONTENT}`,
+        "--frame",
+        `${(Math.min(host.offsetWidth, host.offsetHeight) / CONTENT) * DESIGN}px`,
       ),
     );
     observer.observe(host);
