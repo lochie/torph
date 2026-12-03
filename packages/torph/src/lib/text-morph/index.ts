@@ -525,6 +525,27 @@ function flush() {
   if (failure) throw failure;
 }
 
+const unwaited = new Map<HTMLElement, (box: HTMLElement) => void>();
+
+/** The flush's leavers whose hook returned nothing, after its writes and in one query per root: each getAnimations() walks every animation on the page. */
+function waitLeaving() {
+  const running = new Map<Element, Animation[]>();
+  const roots = new Set([...unwaited.keys()].map((box) => box.getRootNode()));
+  for (const root of roots) {
+    if (!(root instanceof Document || root instanceof ShadowRoot)) continue;
+    for (const animation of root.getAnimations()) {
+      const target = (animation.effect as KeyframeEffect | null)?.target;
+      if (target)
+        running.set(target, [...(running.get(target) ?? []), animation]);
+    }
+  }
+  for (const [box, leave] of unwaited)
+    Promise.allSettled((running.get(box) ?? []).map((a) => a.finished)).then(
+      () => leave(box),
+    );
+  unwaited.clear();
+}
+
 export class TextMorph {
   private element: HTMLElement;
   private options: Omit<TextMorphOptions, "element" | "ease"> & {
@@ -1558,23 +1579,22 @@ export class TextMorph {
    * that returns nothing is waited on through the root's own animations, as the engine's are.
    */
   private wait(motion: Motion, leaving?: HTMLElement[]) {
-    const remove = () => {
-      for (const box of leaving ?? []) {
-        // Still holding its place: it goes when the line closes up.
-        if (box.hasAttribute(ATTR_LINGER)) this.spent.add(box);
-        else if (box.isConnected) box.remove();
-      }
-    };
     if (Array.isArray(motion) || motion instanceof Promise) {
       const done = Array.isArray(motion)
         ? Promise.allSettled(motion.map((a) => a.finished))
         : motion.catch(() => {});
-      this.waits.push(done.then(remove));
+      this.waits.push(done.then(() => leaving?.forEach(this.leave)));
     } else if (leaving) {
-      const running = leaving.flatMap((box) => box.getAnimations());
-      Promise.allSettled(running.map((a) => a.finished)).then(remove);
+      if (unwaited.size === 0) queueMicrotask(waitLeaving);
+      for (const box of leaving) unwaited.set(box, this.leave);
     }
   }
+
+  private leave = (box: HTMLElement) => {
+    // Still holding its place: it goes when the line closes up.
+    if (box.hasAttribute(ATTR_LINGER)) this.spent.add(box);
+    else if (box.isConnected) box.remove();
+  };
 
   /** A box's hook: the first plugin's, in order, with one for its kind, else the engine's own. */
   private hook<Name extends keyof Hooks<unknown>>(

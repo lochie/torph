@@ -11,7 +11,7 @@ type Clock = {
   beatMs: number;
 };
 
-const ClockContext = React.createContext<Clock>({
+export const ClockContext = React.createContext<Clock>({
   beat: 0,
   total: 0,
   beatMs: BEAT,
