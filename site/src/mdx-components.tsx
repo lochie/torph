@@ -35,7 +35,16 @@ const heading = (Tag: "h2" | "h3") => {
 const components: MDXComponents = {
   h2: heading("h2"),
   h3: heading("h3"),
-  pre: ({ children }) => <Code code={text(children).replace(/\n$/, "")} />,
+  pre: ({ children }) => (
+    <Code
+      code={text(children).replace(/\n$/, "")}
+      lang={
+        React.isValidElement<{ className?: string }>(children)
+          ? children.props.className?.replace("language-", "")
+          : undefined
+      }
+    />
+  ),
   // Full width, but scrolling on its own when its code won't fit a phone.
   table: ({ children }) => (
     <div className={styles.tableScroll}>

@@ -2,7 +2,6 @@
 
 import React from "react";
 import { useWebHaptics } from "web-haptics/react";
-import { TextMorph } from "torph/react";
 
 import { Button } from "@/components/button";
 import { CodeBlock } from "@/components/codeblock";
@@ -61,9 +60,7 @@ export const FrameworkTabs = ({ tabs }: { tabs: FrameworkTab[] }) => {
           );
         })}
       </div>
-      <CodeBlock code={code}>
-        <TextMorph>{code}</TextMorph>
-      </CodeBlock>
+      <CodeBlock code={code} morph />
       {more && (
         <Box as="div" gap={16} flexDirection="column" alignItems="flex-start">
           <p>{inline(more.note)}</p>

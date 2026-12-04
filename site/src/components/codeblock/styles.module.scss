@@ -26,3 +26,21 @@
     overflow-y: scroll;
   }
 }
+
+// Static tokens carry `data-kind`, morphing ones the box's own `torph-kind`.
+$kinds: (
+  comment: #6b6b6b,
+  string: #a5d6a7,
+  keyword: #c792ea,
+  number: #f78c6c,
+  tag: #82aaff,
+  type: #ffcb6b,
+  function: #82aaff,
+  punctuation: #8a8a8a,
+);
+
+@each $kind, $color in $kinds {
+  .container pre :is([data-kind="#{$kind}"], [torph-kind="#{$kind}"]) {
+    color: $color;
+  }
+}
