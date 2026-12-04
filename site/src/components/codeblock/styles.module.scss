@@ -13,7 +13,7 @@
     display: block;
     position: relative;
     padding: 0.75rem 1rem;
-    color: #fff;
+    color: #f2f2f2;
     background: #131313;
     border-radius: 0.75rem;
     corner-shape: superellipse(1.25);
@@ -30,19 +30,24 @@
 }
 
 // Static tokens carry `data-kind`, morphing ones the box's own `torph-kind`.
+// Monotone, names first: what the code names is brightest, the language's own words recede.
 $kinds: (
-  comment: #6b6b6b,
-  string: #a5d6a7,
-  keyword: #c792ea,
-  number: #f78c6c,
-  tag: #82aaff,
-  type: #ffcb6b,
-  function: #82aaff,
-  punctuation: #8a8a8a,
+  comment: #5a5a5a,
+  string: #b4b4b4,
+  keyword: #7c7c7c,
+  number: #b4b4b4,
+  tag: #f2f2f2,
+  type: #f2f2f2,
+  function: #f2f2f2,
+  punctuation: #555555,
 );
 
 @each $kind, $color in $kinds {
   .container pre :is([data-kind="#{$kind}"], [torph-kind="#{$kind}"]) {
     color: $color;
   }
+}
+
+.container pre :is([data-kind="comment"], [torph-kind="comment"]) {
+  font-style: italic;
 }
