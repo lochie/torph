@@ -47,7 +47,7 @@ export const Homepage = () => {
   const { trigger } = useWebHaptics();
 
   const codeExample = `import { TextMorph } from '${frameworks[frameworkIndex % frameworks.length].entrypoint}'
-               
+
 ${populateExample(frameworks[frameworkIndex % frameworks.length].example, text)}`;
 
   return (

@@ -94,7 +94,12 @@ function pieces(tokens: Token[]): Token[] {
   for (const { string, kind } of tokens) {
     const last = out.at(-1);
     const space = /^[^\S\n]$/.test(string);
-    if (last && last.string !== "\n" && (space || kind === last.kind))
+    if (
+      last &&
+      string !== "\n" &&
+      last.string !== "\n" &&
+      (space || kind === last.kind)
+    )
       last.string += string;
     else out.push({ string, kind: space ? undefined : kind });
   }
