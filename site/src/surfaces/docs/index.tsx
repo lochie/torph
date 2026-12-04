@@ -25,7 +25,9 @@ export {
   SpringDemo,
 } from "./examples";
 
-export const Code = ({ code }: { code: string }) => <CodeBlock code={code} />;
+export const Code = ({ code, lang }: { code: string; lang?: string }) => (
+  <CodeBlock code={code} lang={lang} />
+);
 
 export const Docs = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();

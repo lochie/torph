@@ -1,7 +1,6 @@
 import styles from "./card.module.scss";
 
 import React from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { TextMorph } from "torph/react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
@@ -10,31 +9,25 @@ const states = [
     label: "Processing Transaction",
     icon: (
       <svg
+        className={styles.spin}
         width="23"
         height="23"
         viewBox="0 0 23 23"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <AnimatePresence>
-          <motion.g
-            animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 0.5, ease: "linear" }}
-          >
-            <path
-              d="M21.313 11.4062C21.313 16.8775 16.8777 21.3128 11.4065 21.3128"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <path
-              opacity="0.1"
-              d="M11.4065 21.313C16.8777 21.313 21.313 16.8777 21.313 11.4065C21.313 5.93529 16.8777 1.5 11.4065 1.5C5.93529 1.5 1.5 5.93529 1.5 11.4065C1.5 16.8777 5.93529 21.313 11.4065 21.313Z"
-              stroke="currentColor"
-              strokeWidth="3"
-            />
-          </motion.g>
-        </AnimatePresence>
+        <path
+          d="M21.313 11.4062C21.313 16.8775 16.8777 21.3128 11.4065 21.3128"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <path
+          opacity="0.1"
+          d="M11.4065 21.313C16.8777 21.313 21.313 16.8777 21.313 11.4065C21.313 5.93529 16.8777 1.5 11.4065 1.5C5.93529 1.5 1.5 5.93529 1.5 11.4065C1.5 16.8777 5.93529 21.313 11.4065 21.313Z"
+          stroke="currentColor"
+          strokeWidth="3"
+        />
       </svg>
     ),
   },
@@ -69,14 +62,6 @@ const states = [
   },
 ];
 
-const transition = {
-  type: "spring" as const,
-  mass: 4,
-  stiffness: 800,
-  damping: 80,
-  restDelta: 0.0001,
-};
-
 export const ExampleAction = () => {
   const [currentStateIndex, setCurrentStateIndex] = React.useState(0);
   const reducedMotion = usePrefersReducedMotion();
@@ -92,25 +77,15 @@ export const ExampleAction = () => {
   return (
     <div className={styles.action}>
       <div className={styles.iconWrapper}>
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={currentStateIndex}
+        {states.map((state, i) => (
+          <div
+            key={i}
             className={styles.icon}
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{
-              opacity: 0,
-              scale: 0.6,
-              transition: transition,
-            }}
-            transition={{
-              delay: 0.1,
-              ...transition,
-            }}
+            data-shown={i === currentStateIndex || undefined}
           >
-            {states[currentStateIndex].icon}
-          </motion.div>
-        </AnimatePresence>
+            {state.icon}
+          </div>
+        ))}
       </div>
 
       <div className={styles.label}>

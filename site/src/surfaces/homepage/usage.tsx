@@ -6,7 +6,7 @@ export const examples = {
 
 textmorph.update('#');
 `,
-  react: `<TextMorph>#</TextMorph>`,
+  react: `<TextMorph>{"#"}</TextMorph>`,
   vue: `<template>
   <TextMorph :text="#" />
 </template>

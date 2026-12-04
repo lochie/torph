@@ -5,8 +5,6 @@ import styles from "./styles.module.scss";
 import { useState } from "react";
 import { useWebHaptics } from "web-haptics/react";
 
-import { TextMorph } from "torph/react";
-
 import { Footer } from "@/components/footer";
 import { CodeBlock } from "@/components/codeblock";
 import { InstallCommands } from "./install-cmd";
@@ -49,7 +47,7 @@ export const Homepage = () => {
   const { trigger } = useWebHaptics();
 
   const codeExample = `import { TextMorph } from '${frameworks[frameworkIndex % frameworks.length].entrypoint}'
-               
+
 ${populateExample(frameworks[frameworkIndex % frameworks.length].example, text)}`;
 
   return (
@@ -87,9 +85,7 @@ ${populateExample(frameworks[frameworkIndex % frameworks.length].example, text)}
               ))}
             </div>
 
-            <CodeBlock code={codeExample}>
-              <TextMorph>{codeExample}</TextMorph>
-            </CodeBlock>
+            <CodeBlock code={codeExample} morph />
           </div>
         </section>
 

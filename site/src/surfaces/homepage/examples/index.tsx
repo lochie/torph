@@ -1,11 +1,10 @@
 import styles from "./styles.module.scss";
 
-import {
-  ExampleAction,
-  ExampleCopy,
-  ExampleNumber,
-  ExampleRewrite,
-} from "@/surfaces/demos";
+// Not the `@/surfaces/demos` barrel: that ships every demo, and `numora`, to the homepage.
+import { ExampleAction } from "@/surfaces/demos/action";
+import { ExampleCopy } from "@/surfaces/demos/copy";
+import { ExampleNumber } from "@/surfaces/demos/number";
+import { ExampleRewrite } from "@/surfaces/demos/rewrite";
 
 const EXAMPLES = [ExampleAction, ExampleCopy, ExampleRewrite, ExampleNumber];
 

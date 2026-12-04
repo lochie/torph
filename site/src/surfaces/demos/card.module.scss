@@ -38,6 +38,49 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      opacity: 0;
+      scale: 0.6;
+      // Spring, mass 4, stiffness 800, damping 80, sampled.
+      $spring: linear(
+        0,
+        0.085,
+        0.268,
+        0.476,
+        0.664,
+        0.814,
+        0.921,
+        0.988,
+        1.025,
+        1.041,
+        1.043,
+        1.037,
+        1.029,
+        1.02,
+        1.012,
+        1.006,
+        1.002,
+        1,
+        0.999,
+        0.998,
+        0.998,
+        0.999,
+        0.999,
+        0.999,
+        1
+      );
+      transition:
+        opacity 0.78s $spring,
+        scale 0.78s $spring;
+
+      &[data-shown] {
+        opacity: 1;
+        scale: 1;
+        transition-delay: 0.1s;
+      }
+    }
+
+    .spin {
+      animation: spin 0.5s linear infinite;
     }
   }
 }
@@ -298,4 +341,10 @@
   font-size: 0.6875rem;
   font-weight: 500;
   color: var(--color-muted);
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
 }
