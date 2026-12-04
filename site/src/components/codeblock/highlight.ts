@@ -88,14 +88,27 @@ function common(a: string[], b: string[]): [number, number][] {
   return pairs;
 }
 
-const engine = (string: string) =>
-  /^[^\S\n]$/.test(string) ? " " : string;
+/** Neighbours of one colour as one box, a space riding with the token before it: fewer boxes to measure and move. */
+function pieces(tokens: Token[]): Token[] {
+  const out: Token[] = [];
+  for (const { string, kind } of tokens) {
+    const last = out.at(-1);
+    const space = /^[^\S\n]$/.test(string);
+    if (last && last.string !== "\n" && (space || kind === last.kind))
+      last.string += string;
+    else out.push({ string, kind: space ? undefined : kind });
+  }
+  return out.map(({ string, kind }) => ({
+    string: string.replace(/[^\S\n]/g, " "),
+    kind,
+  }));
+}
 
 const FADE = fade().animate.text;
 
 /**
- * Code in its colours as it morphs: each token is a box whose kind its colour keys off,
- * kept at rest so the colours stay, and matched token for token so shared code slides.
+ * Code in its colours as it morphs: each run of one colour is a box whose kind its colour keys off,
+ * kept at rest so the colours stay, and matched run for run so shared code slides.
  */
 export const highlight = (): TorphPlugin => ({
   ...classic(),
@@ -106,10 +119,7 @@ export const highlight = (): TorphPlugin => ({
     ...Object.fromEntries(KINDS.map((kind) => [kind, FADE])),
   },
   whole: (value, { previous, id }) => {
-    const next = tokenize(value).map(({ string, kind }) => ({
-      string: engine(string),
-      kind,
-    }));
+    const next = pieces(tokenize(value));
     const kept = new Map(
       common(
         previous.map((s) => s.string),
