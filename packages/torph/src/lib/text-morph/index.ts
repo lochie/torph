@@ -62,7 +62,7 @@ import {
   readShaping,
   stableRuns,
 } from "./utils/ligature";
-import { addStyles, removeStyles } from "../utils/styles";
+import { addStyles } from "../utils/styles";
 import {
   ATTR_ROOT,
   ATTR_DEBUG,
@@ -680,7 +680,6 @@ export class TextMorph {
     this.reducedMotion?.destroy();
     clearContainerTransition(this.element);
     this.element.getAnimations().forEach((anim) => anim.cancel());
-    // Its own rules keep it out of sight, and those go with the last instance.
     this.srNode?.remove();
     this.srNode = null;
     for (const plugin of this.plugins) plugin.teardown?.(this.element);
@@ -693,11 +692,7 @@ export class TextMorph {
     }
     this.element.removeAttribute(ATTR_DEBUG);
     this.element.removeAttribute(ATTR_WILL_CHANGE);
-    // An instance that never ran setup must not decrement the stylesheet refcount.
-    if (this.hasSetup) {
-      this.hasSetup = false;
-      removeStyles();
-    }
+    this.hasSetup = false;
   }
 
   private isDisabled(): boolean {

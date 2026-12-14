@@ -218,6 +218,15 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
+it("keeps the core stylesheet in place across mounts and teardown", () => {
+  const sheet = document.querySelector("style[data-torph]");
+  expect(sheet).not.toBeNull();
+  const { morph } = mount();
+  drawn(morph, "42");
+  mounted.pop()!.destroy();
+  expect([...document.querySelectorAll("style[data-torph]")]).toEqual([sheet]);
+});
+
 describe("kinds reach the DOM", () => {
   it("marks digits and the symbols around them, and nothing else", () => {
     const { element, morph } = mount();
