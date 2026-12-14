@@ -153,12 +153,10 @@ const TORPH_CSS =
 }`;
 
 let styleEl: HTMLStyleElement | null = null;
-let refCount = 0;
 const included = new Set<string>();
 
 /** One sheet for every instance: the core rules, then each plugin's once. */
 export function addStyles(extra: readonly string[] = []) {
-  refCount++;
   if (!styleEl) {
     styleEl = document.createElement("style");
     styleEl.dataset.torph = "true";
@@ -172,11 +170,5 @@ export function addStyles(extra: readonly string[] = []) {
   }
 }
 
-export function removeStyles() {
-  refCount--;
-  if (refCount > 0 || !styleEl) return;
-
-  styleEl.remove();
-  styleEl = null;
-  included.clear();
-}
+// Adding or removing a sheet during a morph interrupts unrelated WebKit custom property transitions.
+if (typeof document !== "undefined") addStyles();
