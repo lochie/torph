@@ -17,6 +17,7 @@ import { TickerDemo } from "./ticker-demo";
 import { LineHeightDemo } from "./line-height-demo";
 import { KerningDemo } from "./kerning-demo";
 import { LongTextDemo } from "./long-text-demo";
+import { WordMatching } from "./word-matching";
 import { RestDemo } from "./rest-demo";
 import type { Result } from "@torph/test-cases";
 
@@ -28,6 +29,7 @@ const TICKER_DEMO = -4;
 const LINE_HEIGHT_DEMO = -5;
 const KERNING_DEMO = -6;
 const LONG_TEXT_DEMO = -7;
+const WORD_MATCHING = -9;
 const REST_DEMO = -8;
 
 const MODES = ["text", "numbers"] as const;
@@ -39,6 +41,7 @@ const PANELS: Record<Mode, { id: number; label: string }[]> = {
     { id: SANDBOX, label: "Sandbox" },
     { id: KERNING_DEMO, label: "Kerning" },
     { id: LONG_TEXT_DEMO, label: "Long text" },
+    { id: WORD_MATCHING, label: "Word matching" },
     { id: REST_DEMO, label: "Plain text at rest" },
   ],
   numbers: [
@@ -51,7 +54,7 @@ const PANELS: Record<Mode, { id: number; label: string }[]> = {
 };
 
 // Demos that style their own numbers, so the shared controls do nothing there.
-const SELF_STYLED: number[] = [CHART_DEMO, INPUT_DEMO];
+const SELF_STYLED: number[] = [CHART_DEMO, INPUT_DEMO, WORD_MATCHING];
 const DEMOS: number[] = [
   CHART_DEMO,
   INPUT_DEMO,
@@ -59,6 +62,7 @@ const DEMOS: number[] = [
   LINE_HEIGHT_DEMO,
   KERNING_DEMO,
   LONG_TEXT_DEMO,
+  WORD_MATCHING,
   REST_DEMO,
 ];
 
@@ -79,6 +83,10 @@ export const Testbench = ({
     text: 0,
     numbers: 0,
   });
+  React.useEffect(() => {
+    if (window.location.hash === "#word-matching")
+      setSelection((current) => ({ ...current, text: WORD_MATCHING }));
+  }, []);
   const [filter, setFilter] = React.useState("");
   const [speed, setSpeed] = React.useState<Speed>("default");
   const [easing, setEasing] = React.useState<EasingKey>("default");
@@ -344,7 +352,9 @@ export const Testbench = ({
         )}
 
         {mode === "text" ? (
-          selected === LONG_TEXT_DEMO ? (
+          selected === WORD_MATCHING ? (
+            <WordMatching />
+          ) : selected === LONG_TEXT_DEMO ? (
             <LongTextDemo speed={speed} easing={easing} align={align} />
           ) : selected === REST_DEMO ? (
             <RestDemo speed={speed} easing={easing} align={align} />
