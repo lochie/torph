@@ -10,6 +10,7 @@ const dist = resolve(__dirname, "../packages/torph/dist");
 
 const entries = [
   { name: "core", path: "index.mjs" },
+  { name: "shared", path: "shared/index.mjs" },
   { name: "react", path: "react/index.mjs" },
   { name: "vue", path: "vue/index.mjs" },
   { name: "svelte", path: "svelte/index.mjs" },

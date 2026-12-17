@@ -37,6 +37,55 @@ const morph = new TextMorph({ element: document.getElementById("status") });
 morph.update("Hello World");
 ```
 
+## Shared text
+
+Use `torph/shared` to move text between components in one document. Keep one controller in a common parent. Give related labels the same `data-shared-id` and wrap the DOM update in `transition`.
+
+```html
+<main id="stage">
+  <span data-shared-id="title">Build</span>
+  <span data-shared-id="title">better</span>
+</main>
+<button id="toggle">Toggle layout</button>
+```
+
+```js
+import { createSharedText } from "torph/shared";
+
+const shared = createSharedText();
+const stage = document.querySelector("#stage");
+const cards = stage.innerHTML;
+
+document.querySelector("#toggle").onclick = () => {
+  shared.transition(stage, () => {
+    stage.innerHTML = stage.querySelector("h1")
+      ? cards
+      : '<h1 data-shared-id="title">Build better products</h1>';
+  });
+};
+```
+
+The controller reads descendants of the same stable container before and after the update. Where the browser supports `checkVisibility`, hidden panels are skipped during discovery. Each ID forms an independent group. Repeated IDs merge or split in DOM order. Use distinct IDs for unrelated labels, even if they have identical text. Clicking again mid-flight starts from the visible positions.
+
+For a client-side route change, return a promise from the update that resolves once the destination has rendered. The app controls navigation and focus. A newer capture for the same ID supersedes the older one. Unused captures expire after two seconds. Fetch slow data before starting the transition.
+
+### Explicit timing
+
+When the framework schedules rendering, capture before unmount and play after layout, before paint. For example, call `capture` in a React click handler and `play` in the destination's layout effect. The source can be removed between calls. Both accept one element or an array in reading order.
+
+```js
+shared.capture("title", [first, second]);
+// Render the next view.
+await shared.play("title", heading);
+```
+
+- Set `unit` when creating the controller. The default `"letter"` keeps graphemes and joined glyphs together. Use `"word"` for locale-aware segments or `"label"` for a single line of plain text per element. Equal units pair in reading order. Unmatched units fade in or out.
+- Matching text moves and changes scale and color. When typefaces change, both faces travel together and crossfade. Use text-only elements, styled inline text or settled Torph roots. Keep icons, backgrounds and controls outside the label.
+- Torph's default easing, duration and reduced motion preference apply. Options include `duration`, `ease`, `locale`, `disabled` and `respectReducedMotion`. The third argument to `play` or `transition` sets per-trip options. Spring easing sets its own duration.
+- `play` resolves to true on completion. `transition` resolves to true if any group finishes. Skipped and cancelled flights resolve to false. Errors from the update propagate. Use `cancel(id)` for abandoned navigation and `destroy()` when the parent goes away.
+- The real destination stays in the accessibility tree. Temporary copies are inert. Scroll, resize, a changed or removed destination and switching on reduced motion stop the animation.
+- Use short horizontal labels. Rotated text, units spanning multiple lines and groups exceeding 128 visible units or 1,024 UTF-16 code units per side skip animation. Each label needs a measurable layout. Navigation to a new document is outside the controller's scope.
+
 ## Plugins
 
 A plugin changes how text is cut up and how it moves. Each builds on `classic()`, torph's own look, and changes only what it's about:

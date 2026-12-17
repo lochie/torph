@@ -4,6 +4,7 @@ export {
   MorphController,
   TextMorph,
 } from "./lib/text-morph";
+export type { SharedTextOptions } from "./shared";
 export type { TextMorphOptions } from "./lib/text-morph/types";
 export {
   classic,
