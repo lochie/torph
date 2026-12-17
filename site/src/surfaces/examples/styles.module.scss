@@ -34,6 +34,11 @@
   box-shadow: inset 0 0 0 1px var(--border);
   border-radius: 0.5rem;
   background: #131313;
+
+  &[id] button:focus-visible {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 4px;
+  }
 }
 
 .preview {
