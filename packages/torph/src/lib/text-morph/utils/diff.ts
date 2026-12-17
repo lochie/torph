@@ -157,10 +157,9 @@ export function diffSegments(
     };
   }
 
-  const [oldLcsIdx, newLcsIdx] = lcsIndices(
-    oldWordStrings.map(token),
-    newWordStrings.map(token),
-  );
+  const oldTokens = oldWordStrings.map(token);
+  const newTokens = newWordStrings.map(token);
+  const [oldLcsIdx, newLcsIdx] = lcsIndices(oldTokens, newTokens);
   const oldMatchedSet = new Set(oldLcsIdx);
   const newMatchedSet = new Set(newLcsIdx);
 
@@ -176,21 +175,27 @@ export function diffSegments(
     .map((_, i) => i)
     .filter((i) => !newMatchedSet.has(i));
 
-  // Exact-match reordered words that LCS couldn't capture (order-preserving)
-  const exactUsed = new Set<number>();
-  for (const ni of newUnmatched) {
-    for (const oi of oldUnmatched) {
-      if (exactUsed.has(oi)) continue;
-      if (token(newWordStrings[ni]!) === token(oldWordStrings[oi]!)) {
-        newToOldWord.set(ni, oi);
-        exactUsed.add(oi);
-        break;
-      }
+  if (oldUnmatched.length && newUnmatched.length) {
+    // Index backwards so pop() takes the earliest unused occurrence of a moved word.
+    const available = new Map<string, number[]>();
+    for (let i = oldUnmatched.length - 1; i >= 0; i--) {
+      const oi = oldUnmatched[i]!;
+      const key = oldTokens[oi]!;
+      const positions = available.get(key);
+      if (positions) positions.push(oi);
+      else available.set(key, [oi]);
     }
-  }
-  if (exactUsed.size > 0) {
-    oldUnmatched = oldUnmatched.filter((i) => !exactUsed.has(i));
-    newUnmatched = newUnmatched.filter((i) => !newToOldWord.has(i));
+    const exactUsed = new Set<number>();
+    for (const ni of newUnmatched) {
+      const oi = available.get(newTokens[ni]!)?.pop();
+      if (oi === undefined) continue;
+      newToOldWord.set(ni, oi);
+      exactUsed.add(oi);
+    }
+    if (exactUsed.size > 0) {
+      oldUnmatched = oldUnmatched.filter((i) => !exactUsed.has(i));
+      newUnmatched = newUnmatched.filter((i) => !newToOldWord.has(i));
+    }
   }
 
   const morphPairs = new Map<number, number>();
