@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { segmentText } from "../segment";
 import { diffSegments } from "../diff";
 import type { Segment } from "../segment";
+import type { TorphPlugin } from "../../plugin";
 
 function ids(segments: Segment[]): string[] {
   return segments.map((s) => s.id);
@@ -36,6 +37,46 @@ function idAt(segments: Segment[], needle: string): string | undefined {
 
 describe("diffSegments", () => {
   describe("exact word matches", () => {
+    it("reuses moved duplicates in order across line breaks, including index zero", () => {
+      const old = segmentText("go go red blue green", "en");
+      const { segments, splits } = diffSegments(
+        old,
+        "red blue green\ngo go go",
+        "en",
+      );
+      const moved = ids(segments.filter((s) => s.string === "go"));
+      expect(moved.slice(0, 2)).toEqual(
+        ids(old.filter((s) => s.string === "go")),
+      );
+      expect(new Set(moved).size).toBe(3);
+      expect(splits.size).toBe(0);
+    });
+
+    it("computes each plugin token once and pairs equal tokens in reading order", () => {
+      const calls: string[] = [];
+      const plugin: TorphPlugin = {
+        name: "tags",
+        claim: (word) => word.startsWith("@"),
+        token(word) {
+          calls.push(word);
+          return "tag";
+        },
+        segment: (word, ctx) => [
+          { string: word, id: ctx.previous?.[0]?.id ?? ctx.id() },
+        ],
+      };
+      const plugins = [plugin];
+      const old = segmentText("@a @b red blue green", "en", plugins);
+      const { segments } = diffSegments(old, "red blue green @c @d", "en", {
+        plugins,
+      });
+      expect(calls).toEqual(["@a", "@b", "@c", "@d"]);
+      expect(ids(segments.filter((s) => s.string.startsWith("@")))).toEqual([
+        old[0]!.id,
+        old[2]!.id,
+      ]);
+    });
+
     it("persists matching words with same IDs", () => {
       const old = segmentText("Transaction Safe", "en");
       const { segments, splits } = diffSegments(old, "Transaction Safe", "en");
