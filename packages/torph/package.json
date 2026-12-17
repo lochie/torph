@@ -52,6 +52,11 @@
       "import": "./dist/plugins/flap/index.mjs",
       "require": "./dist/plugins/flap/index.js"
     },
+    "./plugins/hinge": {
+      "types": "./dist/plugins/hinge/index.d.ts",
+      "import": "./dist/plugins/hinge/index.mjs",
+      "require": "./dist/plugins/hinge/index.js"
+    },
     "./plugins/typewriter": {
       "types": "./dist/plugins/typewriter/index.d.ts",
       "import": "./dist/plugins/typewriter/index.mjs",

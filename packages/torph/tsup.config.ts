@@ -59,6 +59,7 @@ export default defineConfig((options) => {
         "plugins/words/index": "src/plugins/words/index.ts",
         "plugins/scramble/index": "src/plugins/scramble/index.ts",
         "plugins/flap/index": "src/plugins/flap/index.ts",
+        "plugins/hinge/index": "src/plugins/hinge/index.ts",
         "plugins/typewriter/index": "src/plugins/typewriter/index.ts",
         "plugins/tokens/index": "src/plugins/tokens/index.ts",
         "plugins/odometer/index": "src/plugins/odometer/index.ts",

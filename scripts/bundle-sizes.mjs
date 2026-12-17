@@ -18,6 +18,7 @@ const entries = [
   { name: "plugins/words", path: "plugins/words/index.mjs" },
   { name: "plugins/scramble", path: "plugins/scramble/index.mjs" },
   { name: "plugins/flap", path: "plugins/flap/index.mjs" },
+  { name: "plugins/hinge", path: "plugins/hinge/index.mjs" },
   { name: "plugins/typewriter", path: "plugins/typewriter/index.mjs" },
   { name: "plugins/tokens", path: "plugins/tokens/index.mjs" },
   { name: "plugins/odometer", path: "plugins/odometer/index.mjs" },

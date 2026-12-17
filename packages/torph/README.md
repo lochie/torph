@@ -12,6 +12,32 @@ pnpm add torph
 yarn add torph
 ```
 
+## Hinge
+
+```ts
+import { TextMorph } from "torph";
+import { hinge } from "torph/plugins/hinge";
+
+const element = document.querySelector<HTMLElement>("#score")!;
+const score = new TextMorph({ element, plugins: [hinge()] });
+score.update("2 – 1");
+score.update("2 – 2");
+```
+
+- `hinge()` or `hinge({ variant: "smooth" })` applies the morph's easing once across the turn. Changes start together, without seams, bounce or reflections.
+- `hinge({ variant: "mechanical" })` uses separate timings for the two halves, a visible hinge, stagger, reflections and a small rebound. The host still controls duration and travel easing.
+- Both variants accept the same overrides. For a departure board, try `hinge({ variant: "mechanical", flips: 3, glyphs: "0123456789" })`.
+
+Each grapheme keeps its position, including spaces. Only changed positions turn.
+Use a monospaced font for fixed-width cells. If a font joins adjacent characters, set `font-variant-ligatures: none` for independent turns. Choose `data-hinge="airport"`
+or `"clock"` for a styled board. Add `data-hinge-seam` on the same element to keep the mechanical seam visible at rest. For plain text, set `--torph-hinge-bg` to an
+opaque color matching the surface behind it (defaults to `Canvas`).
+
+- `flips` counts the final turn (default 1, maximum 6). Intermediate faces come from `glyphs` (default A–Z and 0–9). A short pool can yield fewer turns.
+- `stagger` delays each changed cell by a share of the duration (smooth 0, mechanical 0.045, total delay capped at 0.5). All cells finish within the morph.
+- `bounce` controls the rebound (0–1, smooth 0, mechanical 0.6). Set `lighting: false` to disable moving reflections.
+- `onClick` fires per completed turn. To add sound, unlock audio on a user gesture and play a short sample in this callback. The plugin itself creates no audio context. In framework wrappers, keep the same callback reference between renders unless you intend to replace it. A new reference rebuilds the morph.
+
 ## Usage
 
 ```tsx
