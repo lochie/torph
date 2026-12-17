@@ -24,6 +24,7 @@ export const GROUPS = [
         name: "reveal",
         summary: "Each place turns over to its new character.",
       },
+      { name: "hinge", summary: "Letters flip on a horizontal hinge." },
       { name: "flap", summary: "Letters flip like a departure board." },
     ],
   },

@@ -60,6 +60,10 @@
   overflow: hidden;
   scroll-margin-top: 2rem;
 
+  &[id="hinge"] {
+    --torph-hinge-bg: #131313;
+  }
+
   &[data-wide] {
     grid-column: 1 / -1;
   }
