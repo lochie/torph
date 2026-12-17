@@ -10,6 +10,7 @@ import { Header } from "@/components/header";
 import { BlurDemo } from "./blur";
 import { ScrambleDemo } from "./scramble";
 import { WordsDemo } from "./words";
+import { HingeDemo } from "./hinge";
 import { FlapDemo } from "./flap";
 import { TypewriterDemo } from "./typewriter";
 import { TokensDemo } from "./tokens";
@@ -58,6 +59,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   roll: { Demo: RollDemo },
   slot: { Demo: SlotDemo },
   reveal: { Demo: RevealDemo },
+  hinge: { Demo: HingeDemo, wide: true },
   flap: { Demo: FlapDemo },
   redline: {
     Demo: () => (
