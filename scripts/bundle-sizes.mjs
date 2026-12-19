@@ -32,6 +32,7 @@ const entries = [
   { name: "plugins/reveal", path: "plugins/reveal/index.mjs" },
   { name: "plugins/smoke", path: "plugins/smoke/index.mjs" },
   { name: "plugins/glitch", path: "plugins/glitch/index.mjs" },
+  { name: "reflow", path: "reflow/index.mjs" },
   { name: "plugins/neon", path: "plugins/neon/index.mjs" },
   { name: "plugins/shatter", path: "plugins/shatter/index.mjs" },
   { name: "plugins/stamp", path: "plugins/stamp/index.mjs" },

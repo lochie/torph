@@ -90,6 +90,15 @@ export default defineConfig((options) => {
       esbuildPlugins: [aliasCorePlugin],
       minify: !options.watch,
     },
+    // Keep the observer independent of the plugin bundles.
+    {
+      entry: { "reflow/index": "src/reflow/index.ts" },
+      format: ["cjs", "esm"],
+      dts: true,
+      target: "es2022",
+      treeshake: true,
+      minify: !options.watch,
+    },
     // Debug: development-only checks, kept out of core
     {
       entry: {
