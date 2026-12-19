@@ -1,9 +1,15 @@
 import { segmentText } from "../lib/text-morph/utils/segment";
+import type { Segment } from "../lib/utils/types";
 import { ligate, readShaping } from "../lib/text-morph/utils/ligature";
+
+export { segmentText };
 
 export type Unit = "letter" | "word" | "label";
 export type Letter = {
   text: string;
+  gap?: string;
+  segment?: Segment;
+  order: number;
   rect: DOMRect;
   face: ReturnType<typeof faceOf>;
   blend?: { face: ReturnType<typeof faceOf>; opacity: number };
@@ -82,6 +88,7 @@ export function measure(
 ) {
   const result: Letter[] = [];
   let budget = 1024;
+  let gap = "";
   const range = document.createRange();
   for (const element of elements) {
     if (!element.isConnected || element.ownerDocument !== document) return [];
@@ -94,13 +101,24 @@ export function measure(
       )
     )
       return [];
-    const nodes = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+    if (result.length) gap += "\n";
+    const nodes = document.createTreeWalker(
+      host,
+      NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+    );
     const start = result.length;
     for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+      if (node.nodeType !== Node.TEXT_NODE) {
+        if (node.nodeName === "BR") gap += "\n";
+        continue;
+      }
       const text = node.textContent!;
       budget -= text.length;
       if (budget < 0) return [];
-      if (!text.trim()) continue;
+      if (!text.trim()) {
+        gap += text;
+        continue;
+      }
       const parent = node.parentElement!;
       const style = getComputedStyle(parent);
       if (style.visibility === "hidden" || style.visibility === "collapse")
@@ -120,14 +138,17 @@ export function measure(
           if (rect.height && rect.width) {
             result.push({
               text: string,
+              gap,
+              order: result.length,
               rect,
               face,
               color: style.color,
               opacity,
             });
+            gap = "";
             if (result.length > 128) return [];
           }
-        }
+        } else gap += string;
         offset = end;
       }
     }
@@ -137,17 +158,21 @@ export function measure(
   return result;
 }
 
-export function match(before: Letter[], after: Letter[]): Move[] {
+export function match(
+  before: Letter[],
+  after: Letter[],
+  key = (letter: Letter) => letter.text,
+): Move[] {
   const free = new Map<string, Letter[]>();
   // Each repeat takes the earliest source still available, even across components.
   for (let i = before.length - 1; i >= 0; i--) {
     const letter = before[i]!;
-    const stack = free.get(letter.text);
+    const stack = free.get(key(letter));
     if (stack) stack.push(letter);
-    else free.set(letter.text, [letter]);
+    else free.set(key(letter), [letter]);
   }
   const moves: Move[] = after.map((to) => ({
-    from: free.get(to.text)?.pop(),
+    from: free.get(key(to))?.pop(),
     to,
   }));
   for (const remaining of free.values())

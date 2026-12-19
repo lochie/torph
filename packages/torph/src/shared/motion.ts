@@ -1,17 +1,18 @@
 import type { Letter, Move } from "./letters";
 
-function draw(layer: HTMLElement, letter: Letter) {
+export function draw(layer: HTMLElement, letter: Letter, plugin = false) {
   const box = document.createElement("span");
   box.textContent = letter.text;
   box.style.cssText =
-    "all:initial;position:absolute;left:0;top:0;white-space:pre;line-height:1;transform-origin:0 0;pointer-events:none;user-select:none";
+    (plugin ? "" : "all:initial;") +
+    "position:absolute;left:0;top:0;white-space:pre;line-height:1;transform-origin:0 0;pointer-events:none;user-select:none";
   Object.assign(box.style, letter.face);
   box.style.color = letter.color;
   layer.append(box);
   return box;
 }
 
-export function bounds(box: HTMLElement) {
+export function bounds(box: Element) {
   const range = document.createRange();
   range.selectNodeContents(box);
   return range.getBoundingClientRect();
@@ -102,7 +103,7 @@ export function paint(layer: HTMLElement, moves: Move[]) {
   });
 }
 
-type Boxes = ReturnType<typeof paint>;
+export type Boxes = ReturnType<typeof paint>;
 
 export function snapshot(boxes: Boxes) {
   const letters: Letter[] = [];
@@ -125,7 +126,7 @@ export function snapshot(boxes: Boxes) {
       blend: undefined,
       rect: box.hasAttribute("torph-slot")
         ? box.getBoundingClientRect()
-        : bounds(box),
+        : bounds(box.firstElementChild ?? box),
       opacity,
       color: style.color,
     });
@@ -139,14 +140,14 @@ export function animate(
   targets: HTMLElement[],
   count: number,
   { duration, ease }: { duration: number; ease: string },
-  animations: Animation[],
+  animations: Set<Animation>,
 ) {
   if (sizes.some((size) => !size.height)) return false;
   for (const [i, { box, move, index }] of boxes.entries()) {
     const delay = move.to
       ? duration * (move.from ? (0.16 * index) / count : 0.42)
       : 0;
-    animations.push(
+    animations.add(
       box.animate(frames(move, sizes[i]!), {
         duration: move.to ? duration - delay : duration * 0.3,
         delay,
@@ -157,7 +158,7 @@ export function animate(
   }
   // Opacity leaves the real destination in the accessibility tree and preserves author styles.
   for (const el of targets)
-    animations.push(
+    animations.add(
       el.animate([{ opacity: 0 }, { opacity: 0 }], { duration, fill: "both" }),
     );
   return true;

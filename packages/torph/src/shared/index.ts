@@ -1,13 +1,22 @@
 import { BASE_DEFAULTS, type BaseMorphOptions } from "../lib/utils/types";
 import { resolveEase } from "../lib/utils/spring";
 import { measure, match, type Letter, type Unit } from "./letters";
-import { animate, bounds, paint, snapshot, unchanged } from "./motion";
+import type { AnyPlugin } from "../lib/text-morph/plugin";
+import { playPlugins } from "./plugins";
+import {
+  animate,
+  bounds,
+  paint,
+  snapshot,
+  unchanged,
+  type Boxes,
+} from "./motion";
 
-type Timing = Pick<
+type Trip = Pick<
   BaseMorphOptions,
   "duration" | "ease" | "locale" | "respectReducedMotion" | "disabled"
->;
-export type SharedTextOptions = Timing & {
+> & { plugins?: readonly AnyPlugin[] };
+export type SharedTextOptions = Trip & {
   unit?: Unit;
 };
 
@@ -82,13 +91,14 @@ export function createSharedText(options: SharedTextOptions = {}) {
     });
   }
 
-  function settings(overrides?: Timing) {
+  function settings(overrides?: Trip) {
     const config = { ...options, ...overrides };
     if (config.disabled) return;
     const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const respect =
       config.respectReducedMotion ?? BASE_DEFAULTS.respectReducedMotion;
     if (respect && media?.matches) return;
+
     const { duration, ease } = resolveEase(
       config.ease ?? BASE_DEFAULTS.ease,
       config.duration ?? BASE_DEFAULTS.duration,
@@ -99,6 +109,7 @@ export function createSharedText(options: SharedTextOptions = {}) {
       ease,
       media: respect ? media : undefined,
       locale: config.locale ?? locale,
+      plugins: config.plugins ?? [],
     };
   }
 
@@ -117,7 +128,9 @@ export function createSharedText(options: SharedTextOptions = {}) {
     layer.inert = true;
     layer.style.cssText =
       "all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;user-select:none;overflow:clip;visibility:hidden";
-    const boxes = paint(layer, match(before, after));
+    const boxes = config.plugins.length
+      ? []
+      : paint(layer, match(before, after));
     return { id, before, after, targets, layer, boxes };
   }
   type Plan = NonNullable<ReturnType<typeof prepare>>;
@@ -142,10 +155,10 @@ export function createSharedText(options: SharedTextOptions = {}) {
     config: Settings,
     sizes: DOMRect[],
   ): Promise<boolean> {
-    const { id, after, targets, layer } = plan;
-    const { media } = config;
-    const { boxes } = plan;
-    const animations: Animation[] = [];
+    const { id, before, after, targets, layer } = plan;
+    const { duration, ease, media, plugins } = config;
+    let boxes: Boxes = plan.boxes;
+    const animations = new Set<Animation>();
     const events = new AbortController();
     const stop = () => flight.stop();
     const observer = new MutationObserver((records) => {
@@ -202,10 +215,30 @@ export function createSharedText(options: SharedTextOptions = {}) {
         for (let parent = el.parentNode; parent; parent = parent.parentNode)
           observer.observe(parent, { childList: true });
       }
-      if (!animate(boxes, sizes, targets, after.length, config, animations))
-        return false;
+      let done: Promise<unknown>;
+      if (plugins.length) {
+        const result = playPlugins(
+          layer,
+          before,
+          after,
+          targets,
+          plugins,
+          config.locale,
+          duration,
+          ease,
+          events.signal,
+          animations,
+        );
+        if (!result) return false;
+        boxes = result.boxes;
+        done = result.done;
+      } else {
+        if (!animate(boxes, sizes, targets, after.length, config, animations))
+          return false;
+        done = Promise.all(Array.from(animations, (a) => a.finished));
+      }
       layer.style.visibility = "visible";
-      await Promise.all(animations.map((a) => a.finished));
+      await done;
       return flights.get(id) === flight;
     } catch (error) {
       if (
@@ -222,7 +255,7 @@ export function createSharedText(options: SharedTextOptions = {}) {
   async function play(
     id: string,
     destination: Labels,
-    overrides?: Timing,
+    overrides?: Trip,
   ): Promise<boolean> {
     if (!pending.has(id)) return false;
     const config = settings(overrides);
@@ -239,7 +272,7 @@ export function createSharedText(options: SharedTextOptions = {}) {
   async function transition(
     root: ParentNode,
     update: () => void | Promise<void>,
-    overrides?: Timing,
+    overrides?: Trip,
   ) {
     const config = settings(overrides);
     if (!config) {
