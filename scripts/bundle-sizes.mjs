@@ -28,6 +28,7 @@ const entries = [
   { name: "plugins/redline", path: "plugins/redline/index.mjs" },
   { name: "plugins/countup", path: "plugins/countup/index.mjs" },
   { name: "plugins/rows", path: "plugins/rows/index.mjs" },
+  { name: "plugins/domino", path: "plugins/domino/index.mjs" },
   { name: "plugins/trend", path: "plugins/trend/index.mjs" },
   { name: "plugins/reveal", path: "plugins/reveal/index.mjs" },
   { name: "plugins/smoke", path: "plugins/smoke/index.mjs" },

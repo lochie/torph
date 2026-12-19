@@ -41,6 +41,8 @@ morph.update("Hello World");
 
 A plugin changes how text is cut up and how it moves. Each builds on `classic()`, torph's own look, and changes only what it's about:
 
+For a chain reaction, use `domino()` from `torph/plugins/domino`. Every letter in a line tips over, including repeated letters. Contact timing uses letter boxes and an estimated cap height. Use `direction: "left"` or `"right"` to override the reading direction.
+
 ```tsx
 import { mask } from "torph/plugins/mask";
 

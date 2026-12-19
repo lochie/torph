@@ -14,6 +14,7 @@ import { FlapDemo } from "./flap";
 import { TypewriterDemo } from "./typewriter";
 import { TokensDemo } from "./tokens";
 import { CountdownDemo, OdometerDemo } from "./odometer";
+import { DominoDemo } from "./domino";
 import { WaveDemo } from "./wave";
 import { CaselessDemo } from "./caseless";
 import { SquashDemo } from "./squash";
@@ -72,6 +73,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   caseless: { Demo: CaselessDemo },
   typewriter: { Demo: TypewriterDemo },
   squash: { Demo: SquashDemo },
+  domino: { Demo: DominoDemo },
   wave: { Demo: WaveDemo },
   stamp: { Demo: StampDemo },
   scramble: { Demo: ScrambleDemo },
