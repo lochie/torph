@@ -35,6 +35,7 @@ const entries = [
   { name: "plugins/neon", path: "plugins/neon/index.mjs" },
   { name: "plugins/shatter", path: "plugins/shatter/index.mjs" },
   { name: "plugins/stamp", path: "plugins/stamp/index.mjs" },
+  { name: "plugins/magnetic", path: "plugins/magnetic/index.mjs" },
   { name: "plugins/roll", path: "plugins/roll/index.mjs" },
   { name: "plugins/lookalike", path: "plugins/lookalike/index.mjs" },
   { name: "plugins/mask", path: "plugins/mask/index.mjs" },

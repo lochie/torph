@@ -1,3 +1,4 @@
+import type { Frame } from "../utils/flip";
 import type { Segment } from "../utils/types";
 export type { Segment } from "../utils/types";
 import type { SpringParams } from "../utils/spring";
@@ -131,6 +132,16 @@ export type TorphPlugin<State = unknown> = {
   whole?(value: string, ctx: WholeContext): Segment[] | null;
   /** Keeps `value` in boxes at rest, rather than plain text, for a plugin that styles or moves them there. */
   boxes?(value: string): boolean;
+  /** Once text settles, until the next morph takes over, motion is disabled or the instance is destroyed. */
+  atRest?(
+    root: HTMLElement,
+    ctx: {
+      duration: number;
+      ease: string;
+      signal: AbortSignal;
+      frame: Readonly<Frame>;
+    },
+  ): void;
   /** How long leaving text keeps its place in the line, as a multiple of the duration, before it goes. */
   linger?: number;
   /** The farthest, in characters, a word moves and stays the same word; further, it leaves and arrives. */

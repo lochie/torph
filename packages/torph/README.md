@@ -39,6 +39,21 @@ morph.update("Hello World");
 
 ## Plugins
 
+Use `magnetic()` for pointer and touch interaction between morphs.
+
+```js
+import { TextMorph } from "torph";
+import { magnetic } from "torph/plugins/magnetic";
+
+const title = new TextMorph({
+  element: document.querySelector("h1"),
+  plugins: [magnetic({ mode: "repel", radius: 140, strength: 24 })],
+});
+title.update("Magnetic");
+```
+
+The default mode is `"attract"`. Radius extends from the nearest edge of each resting letter box. Radius and maximum travel (strength) are in CSS pixels. Give the element padding for a wider hit area. Letters stay boxed at rest, so use this on short text. A text change takes over until the new value settles. Touch scrolling stays native.
+
 A plugin changes how text is cut up and how it moves. Each builds on `classic()`, torph's own look, and changes only what it's about:
 
 ```tsx

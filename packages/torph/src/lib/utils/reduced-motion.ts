@@ -3,7 +3,9 @@ export type ReducedMotionState = {
   destroy: () => void;
 };
 
-export function createReducedMotionListener(): ReducedMotionState {
+export function createReducedMotionListener(
+  changed?: () => void,
+): ReducedMotionState {
   if (typeof window === "undefined") {
     return { prefersReducedMotion: false, destroy: () => {} };
   }
@@ -13,6 +15,7 @@ export function createReducedMotionListener(): ReducedMotionState {
 
   function onChange(event: MediaQueryListEvent) {
     state.prefersReducedMotion = event.matches;
+    changed?.();
   }
 
   function destroy() {

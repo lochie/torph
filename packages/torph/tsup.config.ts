@@ -74,6 +74,7 @@ export default defineConfig((options) => {
         "plugins/smoke/index": "src/plugins/smoke/index.ts",
         "plugins/glitch/index": "src/plugins/glitch/index.ts",
         "plugins/neon/index": "src/plugins/neon/index.ts",
+        "plugins/magnetic/index": "src/plugins/magnetic/index.ts",
         "plugins/shatter/index": "src/plugins/shatter/index.ts",
         "plugins/stamp/index": "src/plugins/stamp/index.ts",
         "plugins/roll/index": "src/plugins/roll/index.ts",

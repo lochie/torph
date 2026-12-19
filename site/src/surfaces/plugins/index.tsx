@@ -32,6 +32,7 @@ import { LookalikeDemo } from "./lookalike";
 import { MaskDemo } from "./mask";
 import { SlotDemo } from "./slot";
 import { DissolveDemo } from "./dissolve";
+import { MagneticDemo } from "./magnetic";
 import { RippleDemo } from "./ripple";
 import { InflateDemo } from "./inflate";
 import { GROUPS, type PluginName } from "./catalog";
@@ -81,6 +82,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   neon: { Demo: NeonDemo },
   shatter: { Demo: ShatterDemo },
   dissolve: { Demo: DissolveDemo },
+  magnetic: { Demo: MagneticDemo, wide: true },
   ripple: { Demo: RippleDemo },
   inflate: { Demo: InflateDemo },
 };
