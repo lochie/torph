@@ -57,6 +57,10 @@ export const GROUPS = [
       { name: "neon", summary: "Flickers on like a neon tube." },
       { name: "shatter", summary: "Old text cracks into falling shards." },
       { name: "dissolve", summary: "Letters break into dots and gather." },
+      {
+        name: "magnetic",
+        summary: "Letters follow the pointer or move away from it.",
+      },
       { name: "ripple", summary: "New letters ripple out from the change." },
       { name: "inflate", summary: "Letters inflate in and pop away." },
     ],
