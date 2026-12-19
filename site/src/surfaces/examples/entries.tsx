@@ -20,6 +20,7 @@ import {
   HoldToConfirm,
   Install,
   NumoraField,
+  Paragraph,
   PullToCount,
   RangeShove,
   RatingSlider,
@@ -51,12 +52,14 @@ const PluginLabel = ({ names }: { names: string[] }) => (
 );
 
 export type Demo = {
+  id?: string;
   label?: React.ReactNode;
   Component: ComponentType;
 };
 
 /** Hand-ordered: each section opens with the plainest use of what it covers. */
 export const DEMOS: Demo[] = [
+  { id: "reflow", label: "Reflow", Component: Paragraph },
   { Component: Install },
   { Component: BubbleSlider },
   { Component: RangeShove },
