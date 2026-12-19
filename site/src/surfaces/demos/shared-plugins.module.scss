@@ -1,0 +1,160 @@
+.toggle {
+  --motion: 400ms cubic-bezier(0.19, 1, 0.22, 1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 15rem;
+  height: 8rem;
+  font-family: var(--font-secondary);
+  font-weight: 600;
+  color: #fff;
+
+  &::before {
+    content: "";
+    position: absolute;
+    width: 11.25rem;
+    height: 3.25rem;
+    background: var(--body-light);
+    border-radius: 10rem;
+    transition:
+      transform var(--motion),
+      opacity var(--motion);
+  }
+
+  &[aria-pressed="true"] {
+    &::before {
+      transform: translate(-4.8rem, -1.25rem) scale(0.16, 0.55);
+      opacity: 0;
+    }
+    .mark {
+      transform: translate(-4.8rem, -1.25rem);
+    }
+    .disc {
+      transform: scale(1);
+    }
+    .plus {
+      transform: rotate(90deg) scale(0);
+    }
+    .check {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    .rays {
+      animation: burst var(--motion);
+    }
+  }
+}
+
+.prompt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-left: 1.75rem;
+  font-size: 1.25rem;
+}
+
+.count,
+.total {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.count {
+  padding-left: 1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--color);
+}
+
+.confirmation {
+  display: grid;
+  justify-items: center;
+  gap: 1.125rem;
+  font-size: 2rem;
+  line-height: 1.25;
+
+  > :first-child {
+    padding-left: 2.5rem;
+  }
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.caption {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color);
+  animation: arrive var(--motion) backwards;
+  animation-duration: 280ms;
+  animation-delay: 120ms;
+}
+
+.mark {
+  position: absolute;
+  width: 2rem;
+  overflow: visible;
+  color: var(--primary);
+  transform: translateX(-4.25rem) scale(0.78);
+  transition: transform var(--motion);
+}
+
+.disc,
+.plus,
+.rays {
+  transform-origin: center;
+  transition: transform var(--motion);
+}
+
+.disc {
+  transform: scale(0);
+}
+.rays {
+  opacity: 0;
+}
+
+.check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--motion);
+  opacity: 0;
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes arrive {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.5rem);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    --motion: 0ms;
+  }
+  .caption {
+    animation: none;
+  }
+}

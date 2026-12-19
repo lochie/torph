@@ -26,6 +26,7 @@ import {
   RelativeTime,
   ReorderList,
   ResultsSummary,
+  SharedPlugins,
   SharedText,
   SloshGauge,
   SpinDial,
@@ -60,6 +61,11 @@ export type Demo = {
 /** Hand-ordered: each section opens with the plainest use of what it covers. */
 export const DEMOS: Demo[] = [
   { id: "shared-text", label: "Shared text", Component: SharedText },
+  {
+    id: "shared-plugins",
+    label: "Shared text with blur and scale",
+    Component: SharedPlugins,
+  },
   { Component: Install },
   { Component: BubbleSlider },
   { Component: RangeShove },

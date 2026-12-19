@@ -16,6 +16,7 @@ export * from "./reflow";
 export * from "./resize";
 export * from "./responsive";
 export * from "./rewrite";
+export * from "./shared-plugins";
 export * from "./shared-text";
 export * from "./slider";
 export * from "./stacks";
