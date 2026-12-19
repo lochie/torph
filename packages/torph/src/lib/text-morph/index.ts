@@ -575,6 +575,7 @@ export class TextMorph {
   private hasSetup = false;
   // From a morph's start until it settles: exactly one of complete and cancel ends it.
   private morphing = false;
+  private resting?: AbortController;
   private ownsDir = false;
   private pending: {
     value: HTMLElement | string | number;
@@ -616,6 +617,8 @@ export class TextMorph {
 
   /** Changes options on the live instance, all but `plugins`; the next update morphs with them. An option given as `undefined` goes back to its default. */
   configure(options: Options) {
+    const disabled = this.isDisabled();
+    const previous = this.options;
     this.given = { ...this.given, ...options };
     // A prop left off in JSX arrives as an explicit `undefined`, which would spread
     // over the default rather than fall back to it — and `undefined * fraction` is NaN.
@@ -639,7 +642,14 @@ export class TextMorph {
     if (!this.options.respectReducedMotion) {
       this.reducedMotion?.destroy();
       this.reducedMotion = null;
-    } else this.reducedMotion ??= createReducedMotionListener();
+    } else
+      this.reducedMotion ??= createReducedMotionListener(() => this.syncRest());
+    if (
+      disabled !== this.isDisabled() ||
+      (this.resting &&
+        (duration !== previous.duration || ease !== previous.ease))
+    )
+      this.syncRest();
 
     if (this.hasSetup) {
       this.element.toggleAttribute(ATTR_DEBUG, Boolean(this.options.debug));
@@ -665,6 +675,7 @@ export class TextMorph {
   }
 
   destroy() {
+    this.resting?.abort();
     queued.delete(this);
     this.pending = null;
     this.steps = null;
@@ -674,6 +685,12 @@ export class TextMorph {
     this.morphing = false;
     this.abort?.abort();
     this.stopTween();
+    if (
+      this.srNode?.parentNode === this.element &&
+      this.plugins.some((p) => p.atRest)
+    ) {
+      this.element.textContent = this.srNode.textContent;
+    }
     // With the stand-in gone, the text is the only copy left to read.
     this.textNode?.removeAttribute("aria-hidden");
     this.textNode = null;
@@ -789,6 +806,7 @@ export class TextMorph {
       typeof document !== "undefined" &&
       document.visibilityState === "hidden"
     ) {
+      this.resting?.abort();
       this.generation++;
       this.morphing = false;
       clearContainerTransition(this.element);
@@ -962,8 +980,10 @@ export class TextMorph {
         yield;
         const out = this.readSplit(new Map(), null, []);
         yield;
+        this.frame = out.layout.frame;
         this.split(out);
       }
+      this.syncRest();
       return;
     }
 
@@ -1065,6 +1085,8 @@ export class TextMorph {
     );
     yield;
 
+    // Include interactive offsets in the before measure only.
+    this.resting?.abort();
     twin.remove();
     if (lingeredAt) this.collapse(lingered, lingeredAt, true);
     if (detached) {
@@ -1270,6 +1292,30 @@ export class TextMorph {
     this.renderedSegments = segments;
   }
 
+  private syncRest() {
+    this.resting?.abort();
+    if (this.morphing || this.isDisabled()) return;
+    if (this.isInitialRender) {
+      // A disabled update left plain text. Rebox it even if the value hasn't changed.
+      if (this.shown && this.plugins.some((p) => p.atRest)) {
+        if (!this.pending || this.pending.value === this.data) this.data = "";
+        if (!this.pending) this.update(this.shown);
+      }
+      return;
+    }
+    for (const plugin of this.plugins) {
+      if (!plugin.atRest) continue;
+      if (!this.resting || this.resting.signal.aborted)
+        this.resting = new AbortController();
+      plugin.atRest(this.element, {
+        duration: this.options.duration!,
+        ease: this.options.ease!,
+        signal: this.resting.signal,
+        frame: this.frame,
+      });
+    }
+  }
+
   /** Waits out every animation, hook and the container, then goes back to plain text. */
   private settle() {
     const generation = ++this.generation;
@@ -1294,6 +1340,7 @@ export class TextMorph {
         // Complete means at rest — after the join, not when the container stops.
         if (this.morphing && !this.tweening) {
           this.morphing = false;
+          this.syncRest();
           this.options.onAnimationComplete?.();
         }
       }

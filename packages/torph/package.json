@@ -127,6 +127,11 @@
       "import": "./dist/plugins/neon/index.mjs",
       "require": "./dist/plugins/neon/index.js"
     },
+    "./plugins/magnetic": {
+      "types": "./dist/plugins/magnetic/index.d.ts",
+      "import": "./dist/plugins/magnetic/index.mjs",
+      "require": "./dist/plugins/magnetic/index.js"
+    },
     "./plugins/shatter": {
       "types": "./dist/plugins/shatter/index.d.ts",
       "import": "./dist/plugins/shatter/index.mjs",
