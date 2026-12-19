@@ -49,9 +49,14 @@ export const GROUPS = [
     plugins: [
       { name: "squash", summary: "Stretch, squash and splat." },
       { name: "wave", summary: "Letters drop in with a bounce." },
+      { name: "weave", summary: "Letters pass above and below one another." },
       { name: "stamp", summary: "New text slams down like a stamp." },
       { name: "scramble", summary: "Letters scramble in and out." },
       { name: "lookalike", summary: "Letters step through lookalike glyphs." },
+      {
+        name: "flock",
+        summary: "Letters follow a different path on every change.",
+      },
       { name: "smoke", summary: "Old text wisps away like smoke." },
       { name: "glitch", summary: "Changes come through a glitch." },
       { name: "neon", summary: "Flickers on like a neon tube." },

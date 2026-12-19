@@ -162,6 +162,16 @@
       "import": "./dist/plugins/dissolve/index.mjs",
       "require": "./dist/plugins/dissolve/index.js"
     },
+    "./plugins/weave": {
+      "types": "./dist/plugins/weave/index.d.ts",
+      "import": "./dist/plugins/weave/index.mjs",
+      "require": "./dist/plugins/weave/index.js"
+    },
+    "./plugins/flock": {
+      "types": "./dist/plugins/flock/index.d.ts",
+      "import": "./dist/plugins/flock/index.mjs",
+      "require": "./dist/plugins/flock/index.js"
+    },
     "./plugins/ripple": {
       "types": "./dist/plugins/ripple/index.d.ts",
       "import": "./dist/plugins/ripple/index.mjs",

@@ -22,10 +22,12 @@ import { CountupDemo } from "./countup";
 import { RowsDemo } from "./rows";
 import { TrendDemo } from "./trend";
 import { RevealDemo } from "./reveal";
+import { FlockDemo } from "./flock";
 import { SmokeDemo } from "./smoke";
 import { GlitchDemo } from "./glitch";
 import { NeonDemo } from "./neon";
 import { ShatterDemo } from "./shatter";
+import { WeaveDemo } from "./weave";
 import { StampDemo } from "./stamp";
 import { RollDemo } from "./roll";
 import { LookalikeDemo } from "./lookalike";
@@ -73,9 +75,11 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   typewriter: { Demo: TypewriterDemo },
   squash: { Demo: SquashDemo },
   wave: { Demo: WaveDemo },
+  weave: { Demo: WeaveDemo },
   stamp: { Demo: StampDemo },
   scramble: { Demo: ScrambleDemo },
   lookalike: { Demo: LookalikeDemo },
+  flock: { Demo: FlockDemo },
   smoke: { Demo: SmokeDemo },
   glitch: { Demo: GlitchDemo },
   neon: { Demo: NeonDemo },

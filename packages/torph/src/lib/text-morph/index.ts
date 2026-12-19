@@ -38,6 +38,7 @@ import {
   type Hooks,
   type Motion,
   type MotionContext,
+  type Travel,
   type RunContext,
   kindOwners,
   pluginIds,
@@ -925,15 +926,16 @@ export class TextMorph {
     const boxed = this.boxed(value);
     // What the morph doesn't touch stays whole: one box per run, drawn as the text draws it.
     // Mid-morph, only the runs already drawn whole, where they still hold: joining one drawn in parts would swap its boxes.
-    const runs = boxed
-      ? { before: [], after: [], keys: [] }
-      : this.textNode
-        ? stableRuns(this.previousSegments, diffed)
-        : {
-            before: [],
-            after: intactRuns([...this.runParts.values()], diffed),
-            keys: [],
-          };
+    const runs =
+      boxed || this.plugins.some((plugin) => plugin.joinRuns === false)
+        ? { before: [], after: [], keys: [] }
+        : this.textNode
+          ? stableRuns(this.previousSegments, diffed)
+          : {
+              before: [],
+              after: intactRuns([...this.runParts.values()], diffed),
+              keys: [],
+            };
     const lines = joinRuns(diffed, runs.after);
     segments = ligate(lines.segments, shaping);
 
@@ -1684,6 +1686,38 @@ export class TextMorph {
     scene.arriving = settled.filter(
       (child) => arriving.has(child) && !together.has(child),
     ).length;
+    let included: Set<HTMLElement> | undefined;
+    let paths: Travel[] | undefined;
+    for (const plugin of this.plugins) {
+      const plan = plugin.plan;
+      if (!plan) continue;
+      if (!paths) {
+        paths = [];
+        for (const box of settled) {
+          const key = box.getAttribute(ATTR_ID)!;
+          const start = this.prevMeasures[key];
+          const end = firstFrameMeasures[key];
+          if (!start || !end || together.has(box)) continue;
+          const at = previous.get(box);
+          paths.push({
+            box,
+            kind: kinds.get(key) ?? "text",
+            width: end.width,
+            from: { x: start.x + (at?.tx ?? 0), y: start.y + (at?.ty ?? 0) },
+            to: { x: end.x, y: end.y },
+          });
+        }
+      }
+      const ctx = {
+        state: scene.states.get(plugin),
+        line: scene.line,
+        ease: this.options.ease!,
+        include: (box: HTMLElement) => {
+          (included ??= new Set()).add(box);
+        },
+      };
+      this.guard(() => plan(paths!, ctx), plugin, "plan");
+    }
     this.moveRuns(runs, "enter", scene, previous);
     const counts = { enter: 0, persist: 0 };
 
@@ -1716,7 +1750,8 @@ export class TextMorph {
         !isNew &&
         Math.abs(deltaX) < STILL &&
         Math.abs(deltaY) < STILL &&
-        scene.was.get(key) === strings.get(key)
+        scene.was.get(key) === strings.get(key) &&
+        !included?.has(child)
       )
         return;
 

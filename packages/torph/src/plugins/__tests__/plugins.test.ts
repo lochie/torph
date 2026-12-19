@@ -23,6 +23,8 @@ import { trend } from "../trend";
 import { reveal } from "../reveal";
 import { slot } from "../slot";
 import { dissolve } from "../dissolve";
+import { weave } from "../weave";
+import { flock } from "../flock";
 import { ripple } from "../ripple";
 import { smoke } from "../smoke";
 import { glitch } from "../glitch";
@@ -688,6 +690,224 @@ describe("dissolve", () => {
   });
 });
 
+// happy-dom has no layout, so give each box a position in reading order.
+function swap<State>(
+  plugin: TorphPlugin<State>,
+  before = "red blue",
+  after = "blue red",
+) {
+  const { element, morph } = mount({ plugins: [plugin], ease: "linear" });
+  morph.update(before);
+  const old = boxes(element);
+  const rect = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const index = boxes(element).indexOf(this as HTMLElement);
+    return index < 0 ? rect.call(this) : new DOMRect(index * 50, 0, 40, 20);
+  };
+  try {
+    const calls = animations(() => morph.update(after));
+    return { element, morph, calls, old };
+  } finally {
+    Element.prototype.getBoundingClientRect = rect;
+  }
+}
+
+describe("flock", () => {
+  function formation(before: string, after: string, seed?: number) {
+    const plugin = flock({ seed });
+    const root = document.createElement("span");
+    const state = plugin.read!(root, getComputedStyle(root), {
+      from: before,
+      to: after,
+    });
+    const used = new Set<number>();
+    const paths = Array.from(after, (char, index) => {
+      const box = document.createElement("span");
+      box.textContent = char;
+      const start = Array.from(before).findIndex(
+        (c, i) => c === char && !used.has(i),
+      );
+      used.add(start);
+      return {
+        box,
+        kind: "text",
+        width: 14,
+        from: { x: start * 14, y: 0 },
+        to: { x: index * 14, y: 0 },
+      };
+    });
+    plugin.plan!(paths, {
+      state,
+      include: () => {},
+      ease: "linear",
+      line: { height: 20, clear: 20 },
+    });
+    return state.routes!;
+  }
+
+  it("keeps crossing paths apart between keyframes, including repeated letters", () => {
+    let penetration = 0;
+    for (const [before, after] of [
+      ["SCHOOL MASTER", "THE CLASSROOM"],
+      ["THE MORSE CODE", "HERE COME DOTS"],
+      ["THE EYES", "THEY SEE"],
+      ["STRESSED", "DESSERTS"],
+    ] as const) {
+      for (let seed = 0; seed < 12; seed++) {
+        const routes = formation(before, after, Math.imul(seed, 2654435761));
+        expect(routes.length).toBe(before.replaceAll(" ", "").length);
+        const steps = routes[0]!.poses.length - 1;
+        for (let i = 0; i < steps; i++) {
+          for (const f of [0, 0.5]) {
+            const rects = routes.map(({ poses }) => {
+              const a = poses[i]!,
+                b = poses[i + 1]!;
+              const angle = ((a.turn + (b.turn - a.turn) * f) * Math.PI) / 180;
+              const s = a.scale + (b.scale - a.scale) * f;
+              const cos = Math.abs(Math.cos(angle)),
+                sin = Math.abs(Math.sin(angle));
+              return {
+                x: a.x + (b.x - a.x) * f,
+                y: a.y + (b.y - a.y) * f,
+                w: s * (14 * cos + 20 * sin),
+                h: s * (20 * cos + 14 * sin),
+              };
+            });
+            rects.forEach((a, index) => {
+              for (let j = 0; j < index; j++) {
+                const b = rects[j]!;
+                penetration = Math.max(
+                  penetration,
+                  Math.min(
+                    (a.w + b.w) / 2 - Math.abs(a.x - b.x),
+                    (a.h + b.h) / 2 - Math.abs(a.y - b.y),
+                  ),
+                );
+              }
+            });
+          }
+        }
+      }
+    }
+    expect(penetration).toBeLessThan(0.001);
+  });
+
+  it("varies the flight on replay while a seed reproduces the same pattern", () => {
+    const shapes = (seed?: number) =>
+      formation("LISTEN", "SILENT", seed).map((route) => route.poses);
+    expect(shapes(42)).toEqual(shapes(42));
+    expect(shapes(42)).not.toEqual(shapes(17));
+    expect(shapes()).not.toEqual(shapes());
+  });
+
+  it("banks toward the destination, stirs the middle letter and lands upright", () => {
+    const routes = formation("ABCD", "CBAD", 5);
+    const poses = (letter: string) =>
+      routes.find((r) => r.path.box.textContent === letter)!.poses;
+    expect(poses("A").some((p) => p.turn > 0)).toBe(true);
+    expect(poses("C").some((p) => p.turn < 0)).toBe(true);
+    expect(poses("B").some((p) => p.y !== 0)).toBe(true);
+    expect(poses("D").every((p) => p.y === 0)).toBe(true);
+    for (const { path, poses } of routes) {
+      expect(poses.at(-1)).toMatchObject({
+        x: path.to.x + 7,
+        y: 0,
+        turn: 0,
+        scale: 1,
+      });
+    }
+  });
+
+  it("keeps the path clocks in sync under the supplied easing", () => {
+    const { calls } = swap(flock(), "LISTEN", "SILENT");
+    const motions = calls.filter((c) => c.frames.includes("rotate("));
+    expect(motions.length).toBeGreaterThan(2);
+    for (const { options } of motions)
+      expect(options).toMatchObject({ duration: 40, easing: "linear" });
+  });
+
+  it("changes position only when hidden if there is no clearance", () => {
+    const { calls } = swap(flock({ height: 0 }), "AB", "BA");
+    const frames = JSON.parse(
+      calls.find(
+        (c) => c.box.textContent === "A" && c.frames.includes("translate("),
+      )!.frames,
+    );
+    expect(frames.map((frame: Keyframe) => frame.opacity)).toEqual([
+      1, 0, 0, 1,
+    ]);
+  });
+
+  it("uses a clean switch for a dense reversal instead of squeezing letters out of sight", () => {
+    const { calls } = swap(
+      flock({ seed: 11 }),
+      "ABCDEFGHIJKLMNOP",
+      "PONMLKJIHGFEDCBA",
+    );
+    expect(calls.some((c) => c.frames.includes("rotate("))).toBe(false);
+    expect(calls.some((c) => c.frames.includes("translate("))).toBe(true);
+  });
+
+  it("supports the original word grouping", () => {
+    const { calls } = swap(flock({ letters: false }));
+    expect(
+      calls
+        .filter((c) => c.frames.includes("rotate("))
+        .map((c) => c.box.textContent),
+    ).toEqual(["blue", "red"]);
+  });
+});
+
+describe("weave", () => {
+  it("can still send whole words over and under each other", () => {
+    const { calls } = swap(weave({ height: 0.5, letters: false }));
+    const path = (word: string) => {
+      const frames = JSON.parse(
+        calls.find((c) => c.box.textContent === word)!.frames,
+      );
+      expect(frames.at(-1).transform).toBe("translate(0px, 0px)");
+      return frames[Math.floor(frames.length / 2)].transform;
+    };
+    expect(path("red")).toContain(", -10px)");
+    expect(path("blue")).toContain(", 10px)");
+  });
+});
+
+describe("weave letters", () => {
+  it("reuses each repeated letter once across word boundaries", () => {
+    const { element, old } = swap(weave(), "THE EYES", "THEY SEE");
+    const next = boxes(element);
+    expect(
+      next
+        .map((box) => box.textContent)
+        .join("")
+        .replaceAll("\u00a0", " "),
+    ).toBe("THEY SEE");
+    expect(next.filter((box) => box.textContent === "E")).toEqual(
+      old.filter((box) => box.textContent === "E"),
+    );
+    expect(new Set(next.map((box) => box.getAttribute("torph-id"))).size).toBe(
+      next.length,
+    );
+    expect(next.every((box) => old.includes(box))).toBe(true);
+  });
+  it("staggers letters inside the given duration", () => {
+    const { calls } = swap(weave(), "LISTEN", "SILENT");
+    const moves = calls.filter(
+      (c) => c.box.hasAttribute("torph-id") && c.frames.includes("translate("),
+    );
+    expect(moves.length).toBeGreaterThan(2);
+    expect(new Set(moves.map((c) => c.options.delay)).size).toBeGreaterThan(1);
+    for (const { options } of moves)
+      expect(Number(options.duration) + options.delay!).toBeCloseTo(40);
+  });
+  it("keeps a family emoji together as it changes place", () => {
+    const { element, old } = swap(weave(), "👨‍👩‍👧 a", "a 👨‍👩‍👧");
+    expect(boxes(element).at(-1)).toBe(old[0]);
+    expect(old[0]!.textContent).toBe("👨‍👩‍👧");
+  });
+});
+
 describe("ripple", () => {
   it("starts each new letter later the further it is from the change", () => {
     const { morph } = mount({ plugins: [ripple()] });
@@ -936,6 +1156,8 @@ describe("at rest", () => {
     reveal,
     slot,
     dissolve,
+    weave,
+    flock,
     ripple,
     smoke,
     glitch,
