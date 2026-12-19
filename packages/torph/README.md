@@ -47,15 +47,17 @@ import { mask } from "torph/plugins/mask";
 <TextMorph plugins={[mask()]}>{headline}</TextMorph>;
 ```
 
-Try `LISTEN` → `SILENT`. Flock separates crossing letters into lanes, leaning into turns and nudging nearby letters as it passes.
+Try `LISTEN` → `SILENT`. Weave sends letters along staggered arcs. Flock separates crossing letters into lanes, leaning into turns and nudging nearby letters as it passes.
 
 ```js
+import { weave } from "torph/plugins/weave";
 import { flock } from "torph/plugins/flock";
 
+weave({ height: 0.55 }); // Maximum arc height in line heights
 flock({ height: 1.3 }); // Maximum clearance in line heights
 ```
 
-Flock follows individual letters by default, including moves between words. Repeated letters match in reading order. Text containing digits uses Torph's usual matching to preserve numeric slots. Pass `letters: false` to use Torph's usual grouping for a word swap like `Design Code` → `Code Design`.
+Both plugins follow individual letters by default, including moves between words. Repeated letters match in reading order. Text containing digits uses Torph's usual matching to preserve numeric slots. Pass `letters: false` to use Torph's usual grouping for a word swap like `Design Code` → `Code Design`.
 
 Flock works best on short labels like `SCHOOL MASTER` → `THE CLASSROOM`. Each play varies the lane order, timing and curvature. Set `seed` to an integer for repeatable paths. Reversing mid-flight retraces the current paths.
 

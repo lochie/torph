@@ -23,6 +23,7 @@ import { trend } from "../trend";
 import { reveal } from "../reveal";
 import { slot } from "../slot";
 import { dissolve } from "../dissolve";
+import { weave } from "../weave";
 import { flock } from "../flock";
 import { ripple } from "../ripple";
 import { smoke } from "../smoke";
@@ -857,6 +858,56 @@ describe("flock", () => {
   });
 });
 
+describe("weave", () => {
+  it("can still send whole words over and under each other", () => {
+    const { calls } = swap(weave({ height: 0.5, letters: false }));
+    const path = (word: string) => {
+      const frames = JSON.parse(
+        calls.find((c) => c.box.textContent === word)!.frames,
+      );
+      expect(frames.at(-1).transform).toBe("translate(0px, 0px)");
+      return frames[Math.floor(frames.length / 2)].transform;
+    };
+    expect(path("red")).toContain(", -10px)");
+    expect(path("blue")).toContain(", 10px)");
+  });
+});
+
+describe("weave letters", () => {
+  it("reuses each repeated letter once across word boundaries", () => {
+    const { element, old } = swap(weave(), "THE EYES", "THEY SEE");
+    const next = boxes(element);
+    expect(
+      next
+        .map((box) => box.textContent)
+        .join("")
+        .replaceAll("\u00a0", " "),
+    ).toBe("THEY SEE");
+    expect(next.filter((box) => box.textContent === "E")).toEqual(
+      old.filter((box) => box.textContent === "E"),
+    );
+    expect(new Set(next.map((box) => box.getAttribute("torph-id"))).size).toBe(
+      next.length,
+    );
+    expect(next.every((box) => old.includes(box))).toBe(true);
+  });
+  it("staggers letters inside the given duration", () => {
+    const { calls } = swap(weave(), "LISTEN", "SILENT");
+    const moves = calls.filter(
+      (c) => c.box.hasAttribute("torph-id") && c.frames.includes("translate("),
+    );
+    expect(moves.length).toBeGreaterThan(2);
+    expect(new Set(moves.map((c) => c.options.delay)).size).toBeGreaterThan(1);
+    for (const { options } of moves)
+      expect(Number(options.duration) + options.delay!).toBeCloseTo(40);
+  });
+  it("keeps a family emoji together as it changes place", () => {
+    const { element, old } = swap(weave(), "👨‍👩‍👧 a", "a 👨‍👩‍👧");
+    expect(boxes(element).at(-1)).toBe(old[0]);
+    expect(old[0]!.textContent).toBe("👨‍👩‍👧");
+  });
+});
+
 describe("ripple", () => {
   it("starts each new letter later the further it is from the change", () => {
     const { morph } = mount({ plugins: [ripple()] });
@@ -1105,6 +1156,7 @@ describe("at rest", () => {
     reveal,
     slot,
     dissolve,
+    weave,
     flock,
     ripple,
     smoke,
