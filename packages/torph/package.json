@@ -152,6 +152,11 @@
       "import": "./dist/plugins/mask/index.mjs",
       "require": "./dist/plugins/mask/index.js"
     },
+    "./reflow": {
+      "types": "./dist/reflow/index.d.ts",
+      "import": "./dist/reflow/index.mjs",
+      "require": "./dist/reflow/index.js"
+    },
     "./plugins/slot": {
       "types": "./dist/plugins/slot/index.d.ts",
       "import": "./dist/plugins/slot/index.mjs",
