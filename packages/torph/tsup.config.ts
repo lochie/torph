@@ -69,6 +69,7 @@ export default defineConfig((options) => {
         "plugins/redline/index": "src/plugins/redline/index.ts",
         "plugins/countup/index": "src/plugins/countup/index.ts",
         "plugins/rows/index": "src/plugins/rows/index.ts",
+        "plugins/domino/index": "src/plugins/domino/index.ts",
         "plugins/trend/index": "src/plugins/trend/index.ts",
         "plugins/reveal/index": "src/plugins/reveal/index.ts",
         "plugins/smoke/index": "src/plugins/smoke/index.ts",

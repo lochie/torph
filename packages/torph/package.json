@@ -102,6 +102,11 @@
       "import": "./dist/plugins/rows/index.mjs",
       "require": "./dist/plugins/rows/index.js"
     },
+    "./plugins/domino": {
+      "types": "./dist/plugins/domino/index.d.ts",
+      "import": "./dist/plugins/domino/index.mjs",
+      "require": "./dist/plugins/domino/index.js"
+    },
     "./plugins/trend": {
       "types": "./dist/plugins/trend/index.d.ts",
       "import": "./dist/plugins/trend/index.mjs",
