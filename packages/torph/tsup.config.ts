@@ -4,10 +4,19 @@ import type { PluginBuild } from "esbuild";
 const aliasCorePlugin = {
   name: "alias-core",
   setup(build: PluginBuild) {
-    build.onResolve({ filter: /\.\.\/lib\/text-morph/ }, () => ({
-      path: "torph",
-      external: true,
-    }));
+    build.onResolve(
+      { filter: /\.\.\/lib\/text-morph/ },
+      ({ path, importer }) => {
+        // Shared text also needs the private shaping and segment identity helpers.
+        if (
+          path.endsWith("/plugin") ||
+          (path.endsWith("/utils/segment") && importer.endsWith("identity.ts"))
+        )
+          return;
+        if (path.endsWith("/utils/ligature")) return;
+        return { path: "torph", external: true };
+      },
+    );
   },
 };
 
@@ -55,6 +64,7 @@ export default defineConfig((options) => {
     // Plugins: one entry each, so a page ships only the ones it imports
     {
       entry: {
+        "shared/index": "src/shared/index.ts",
         "plugins/blur/index": "src/plugins/blur/index.ts",
         "plugins/words/index": "src/plugins/words/index.ts",
         "plugins/scramble/index": "src/plugins/scramble/index.ts",
