@@ -15,8 +15,8 @@ export const Examples = () => {
       </div>
 
       <section className={styles.demos}>
-        {DEMOS.map(({ label, Component }, index) => (
-          <div key={index} className={styles.example}>
+        {DEMOS.map(({ id, label, Component }, index) => (
+          <div key={index} id={id} className={styles.example}>
             <LazyDemo Component={Component} />
             {label && <span className={styles.label}>{label}</span>}
           </div>

@@ -7,6 +7,10 @@ export const GROUPS = [
     plugins: [
       { name: "mask", summary: "New text rises into place behind a mask." },
       { name: "blur", summary: "Letters rise into focus and blur away." },
+      {
+        name: "choreography",
+        summary: "Choose a move for each phase of a change.",
+      },
       { name: "words", summary: "A changed word swaps whole." },
     ],
   },

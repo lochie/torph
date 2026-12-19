@@ -2,6 +2,7 @@ import React, { type ComponentType } from "react";
 
 import {
   BubbleSlider,
+  Choreography,
   CurrencySwap,
   Delta,
   Dimensions,
@@ -51,12 +52,18 @@ const PluginLabel = ({ names }: { names: string[] }) => (
 );
 
 export type Demo = {
+  id?: string;
   label?: React.ReactNode;
   Component: ComponentType;
 };
 
 /** Hand-ordered: each section opens with the plainest use of what it covers. */
 export const DEMOS: Demo[] = [
+  {
+    id: "choreography",
+    label: "Choreography",
+    Component: Choreography,
+  },
   { Component: Install },
   { Component: BubbleSlider },
   { Component: RangeShove },
