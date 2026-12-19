@@ -1,5 +1,6 @@
 export * from "./action";
 export * from "./chart";
+export * from "./choreography";
 export * from "./control";
 export * from "./copy";
 export * from "./elastic";

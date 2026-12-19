@@ -25,6 +25,7 @@ const entries = [
   { name: "plugins/inflate", path: "plugins/inflate/index.mjs" },
   { name: "plugins/caseless", path: "plugins/caseless/index.mjs" },
   { name: "plugins/squash", path: "plugins/squash/index.mjs" },
+  { name: "plugins/choreography", path: "plugins/choreography/index.mjs" },
   { name: "plugins/redline", path: "plugins/redline/index.mjs" },
   { name: "plugins/countup", path: "plugins/countup/index.mjs" },
   { name: "plugins/rows", path: "plugins/rows/index.mjs" },
@@ -58,7 +59,10 @@ function measure(dir) {
 function measurePublished() {
   const tmp = mkdtempSync(resolve(tmpdir(), "torph-npm-"));
   try {
-    execSync("npm pack torph --pack-destination .", { cwd: tmp, stdio: "pipe" });
+    execSync("npm pack torph --pack-destination .", {
+      cwd: tmp,
+      stdio: "pipe",
+    });
     execSync("tar -xzf *.tgz", { cwd: tmp, stdio: "pipe" });
     return measure(resolve(tmp, "package/dist"));
   } catch (e) {

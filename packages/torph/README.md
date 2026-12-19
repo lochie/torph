@@ -49,6 +49,36 @@ import { mask } from "torph/plugins/mask";
 
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
+### Choreography
+
+Pick a plugin for each phase. In `DREAM` → `MADE!`, Wave brings in the exclamation mark, Squash moves the matching letters and Dissolve removes the R.
+
+```js
+import { TextMorph, scale } from "torph";
+import { choreography } from "torph/plugins/choreography";
+import { wave } from "torph/plugins/wave";
+import { squash } from "torph/plugins/squash";
+import { dissolve } from "torph/plugins/dissolve";
+
+const plugins = [choreography({
+  enter: wave(),
+  persist: squash(),
+  exit: dissolve(),
+  decorate: scale(),
+})];
+
+const morph = new TextMorph({ element, plugins });
+morph.update("DREAM");
+button.onclick = () => morph.update("MADE!");
+```
+
+- Omitted phases use Classic. Torph's default easing applies unless you set an ease on the morph. A hook can still specify its own timing.
+- `persist` controls matching, whole-value segmentation, number kinds and optional route planning. A phase requesting letters enables letter splitting for plain text. A plugin that replaces or groups text can change which phases run.
+- `enter` and `exit` supply their respective movement and run hooks. A missing hook falls back to the matching kind's own motion or the engine. A slot requested by one phase applies to that kind throughout.
+- `decorate` accepts a plugin or an array, for example `[scale(), trend()]` with Trend imported separately. Only decoration hooks run alongside the movement. Effects writing the same CSS property can override one another. Reuse an instance to share its state across phases within a morph.
+- With Shared Text installed, pass the same list to `createSharedText({ plugins })` or to an individual transition. With the optional Flock or Weave plugin and its matching engine support installed, try `persist: flock()` or `persist: weave()`. Their routes cover surviving letters. Independently entering or leaving letters can cross those paths.
+- Run `node scripts/choreography.mjs` after building with Playwright Chromium and WebKit installed. The script also exercises Shared Text, Flock and Weave when present.
+
 ## Documentation
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).

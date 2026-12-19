@@ -9,6 +9,7 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { BlurDemo } from "./blur";
 import { ScrambleDemo } from "./scramble";
+import { ChoreographyDemo } from "./choreography";
 import { WordsDemo } from "./words";
 import { FlapDemo } from "./flap";
 import { TypewriterDemo } from "./typewriter";
@@ -43,6 +44,7 @@ import styles from "./styles.module.scss";
 const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   mask: { Demo: MaskDemo, wide: true },
   blur: { Demo: BlurDemo },
+  choreography: { Demo: ChoreographyDemo },
   words: { Demo: WordsDemo },
   odometer: {
     Demo: () => (
@@ -92,7 +94,18 @@ const INTRO = `import { blur } from "torph/plugins/blur";
 </TextMorph>`;
 
 const usage = (name: PluginName) =>
-  `import { ${name} } from "torph/plugins/${name}";\n\nplugins={[${name}()]}`;
+  name === "choreography"
+    ? `import { choreography } from "torph/plugins/choreography";
+import { dissolve } from "torph/plugins/dissolve";
+import { squash } from "torph/plugins/squash";
+import { wave } from "torph/plugins/wave";
+
+plugins={[choreography({
+  enter: wave(),
+  persist: squash(),
+  exit: dissolve(),
+})]}`
+    : `import { ${name} } from "torph/plugins/${name}";\n\nplugins={[${name}()]}`;
 
 const Card = ({
   name,
