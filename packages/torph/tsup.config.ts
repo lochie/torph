@@ -66,6 +66,7 @@ export default defineConfig((options) => {
         "plugins/inflate/index": "src/plugins/inflate/index.ts",
         "plugins/caseless/index": "src/plugins/caseless/index.ts",
         "plugins/squash/index": "src/plugins/squash/index.ts",
+        "plugins/choreography/index": "src/plugins/choreography/index.ts",
         "plugins/redline/index": "src/plugins/redline/index.ts",
         "plugins/countup/index": "src/plugins/countup/index.ts",
         "plugins/rows/index": "src/plugins/rows/index.ts",

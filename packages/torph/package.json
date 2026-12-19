@@ -87,6 +87,11 @@
       "import": "./dist/plugins/squash/index.mjs",
       "require": "./dist/plugins/squash/index.js"
     },
+    "./plugins/choreography": {
+      "types": "./dist/plugins/choreography/index.d.ts",
+      "import": "./dist/plugins/choreography/index.mjs",
+      "require": "./dist/plugins/choreography/index.js"
+    },
     "./plugins/redline": {
       "types": "./dist/plugins/redline/index.d.ts",
       "import": "./dist/plugins/redline/index.mjs",
