@@ -22,6 +22,7 @@ import { CountupDemo } from "./countup";
 import { RowsDemo } from "./rows";
 import { TrendDemo } from "./trend";
 import { RevealDemo } from "./reveal";
+import { FlockDemo } from "./flock";
 import { SmokeDemo } from "./smoke";
 import { GlitchDemo } from "./glitch";
 import { NeonDemo } from "./neon";
@@ -76,6 +77,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   stamp: { Demo: StampDemo },
   scramble: { Demo: ScrambleDemo },
   lookalike: { Demo: LookalikeDemo },
+  flock: { Demo: FlockDemo },
   smoke: { Demo: SmokeDemo },
   glitch: { Demo: GlitchDemo },
   neon: { Demo: NeonDemo },

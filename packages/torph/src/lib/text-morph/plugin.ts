@@ -24,6 +24,23 @@ export type SegmentContext = ClaimContext & {
   cursor?: number;
 };
 
+export type Travel = {
+  box: HTMLElement;
+  kind: string;
+  width: number;
+  /** Both positions are relative to the root, including any interrupted translation at the start. */
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+};
+
+export type PlanContext<State> = {
+  state: State;
+  ease: string;
+  line: { height: number; clear: number };
+  /** Also run persist on this box if it would otherwise stand still. */
+  include(box: HTMLElement): void;
+};
+
 export type MotionContext<State> = {
   /** From the box's `torph-kind`; `"text"` for plain text. */
   kind: string;
@@ -70,7 +87,7 @@ export type Motion = Animation[] | Promise<unknown> | void;
 
 export type Hooks<State> = {
   enter(box: HTMLElement, ctx: MotionContext<State>): Motion;
-  /** Not called for a box that neither moved nor changed its text: its running motion carries on. */
+  /** Skips unchanged boxes unless requested by plan, so their running motion carries on. */
   persist(box: HTMLElement, ctx: MotionContext<State>): Motion;
   exit(box: HTMLElement, ctx: MotionContext<State>): Motion;
 };
@@ -139,6 +156,8 @@ export type TorphPlugin<State = unknown> = {
   ease?: string | SpringParams;
   /** Draws plain text a box per letter rather than per word, so every letter moves on its own. */
   letters?: boolean;
+  /** Set false to move even unchanged neighbours independently during a morph. */
+  joinRuns?: boolean;
   /** Whether a value could hold a word this plugin claims. Gates the diff's fast path, and `read` for a plugin that moves only its own kinds. */
   touches?(value: string): boolean;
   claim?(word: string, ctx: ClaimContext): boolean;
@@ -153,6 +172,8 @@ export type TorphPlugin<State = unknown> = {
     style: CSSStyleDeclaration,
     change: { from: string; to: string },
   ): State;
+  /** Coordinate the paths of surviving boxes using the engine’s measurements before any move starts. */
+  plan?(paths: readonly Travel[], ctx: PlanContext<State>): void;
   /** Before the "before" measure, so both FLIP measures see it. */
   prepare?(root: HTMLElement, state: State): void;
   teardown?(root: HTMLElement): void;

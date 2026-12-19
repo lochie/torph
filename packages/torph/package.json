@@ -162,6 +162,11 @@
       "import": "./dist/plugins/dissolve/index.mjs",
       "require": "./dist/plugins/dissolve/index.js"
     },
+    "./plugins/flock": {
+      "types": "./dist/plugins/flock/index.d.ts",
+      "import": "./dist/plugins/flock/index.mjs",
+      "require": "./dist/plugins/flock/index.js"
+    },
     "./plugins/ripple": {
       "types": "./dist/plugins/ripple/index.d.ts",
       "import": "./dist/plugins/ripple/index.mjs",

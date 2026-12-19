@@ -47,6 +47,22 @@ import { mask } from "torph/plugins/mask";
 <TextMorph plugins={[mask()]}>{headline}</TextMorph>;
 ```
 
+Try `LISTEN` → `SILENT`. Flock separates crossing letters into lanes, leaning into turns and nudging nearby letters as it passes.
+
+```js
+import { flock } from "torph/plugins/flock";
+
+flock({ height: 1.3 }); // Maximum clearance in line heights
+```
+
+Flock follows individual letters by default, including moves between words. Repeated letters match in reading order. Text containing digits uses Torph's usual matching to preserve numeric slots. Pass `letters: false` to use Torph's usual grouping for a word swap like `Design Code` → `Code Design`.
+
+Flock works best on short labels like `SCHOOL MASTER` → `THE CLASSROOM`. Each play varies the lane order, timing and curvature. Set `seed` to an integer for repeatable paths. Reversing mid-flight retraces the current paths.
+
+Flock checks the space between rotated letter boxes throughout each keyframe interval. Fonts with overhanging glyphs can draw outside those boxes. If a flight would shrink a letter below 30%, clearance is zero, or more than 64 non-space text boxes survive, Flock fades between the two layouts instead.
+
+Plugin authors can set `joinRuns: false` to move adjacent segments independently during a morph while retaining plain text at rest. Shaped glyphs still move together. The optional `plan(paths, ctx)` hook receives surviving boxes with their start and end coordinates in local pixels. Store paths in per-morph `ctx.state` and call `ctx.include(box)` to run `persist` for a stationary neighbour. No additional DOM measurements are needed.
+
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
 ## Documentation
