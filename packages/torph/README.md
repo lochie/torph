@@ -49,6 +49,17 @@ import { mask } from "torph/plugins/mask";
 
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
+## Live text outside the viewport
+
+Set `suspendOffscreen` to skip animations while a label is outside the viewport or clipped by a scrolling container. Text and its accessible value stay current. When a running morph leaves the viewport, it settles on its target and fires `onAnimationCancel` once. Skipped updates fire no animation callbacks. The next change after the browser reports the label visible animates from the latest value.
+
+```js
+const ticker = new TextMorph({ element, suspendOffscreen: true });
+ticker.update("Ready");
+```
+
+The option also works as a React, Vue or Svelte prop. It defaults to `false`. Visibility follows asynchronous `IntersectionObserver` reports. Updates before the first report or in browsers without the API animate as usual. A covered or transparent element may still intersect the viewport.
+
 ## Documentation
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { DEFAULT_AS } from "../lib/text-morph";
+import { DEFAULT_AS, DEFAULT_TEXT_MORPH_OPTIONS } from "../lib/text-morph";
 import { MorphController } from "../lib/text-morph/controller";
 import type { TextMorphOptions } from "../lib/text-morph/types";
 
@@ -88,6 +88,7 @@ export function useTextMorph(props: Omit<TextMorphOptions, "element">) {
   handlers.current = props;
 
   const options = () => ({
+    suspendOffscreen: DEFAULT_TEXT_MORPH_OPTIONS.suspendOffscreen,
     ...handlers.current,
     onAnimationStart: () => handlers.current.onAnimationStart?.(),
     onAnimationComplete: () => handlers.current.onAnimationComplete?.(),
