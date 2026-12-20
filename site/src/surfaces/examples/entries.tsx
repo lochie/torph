@@ -52,6 +52,7 @@ const PluginLabel = ({ names }: { names: string[] }) => (
 );
 
 export type Demo = {
+  id?: string;
   label?: React.ReactNode;
   Component: ComponentType;
 };
