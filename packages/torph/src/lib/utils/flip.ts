@@ -1,5 +1,5 @@
 import { ATTR_EXITING, ATTR_ID, ATTR_SR, ATTR_TEXT } from "./constants";
-import { parseTranslate } from "./animate";
+import { type AnimationState, parseTranslate } from "./animate";
 
 export type Measures = {
   [key: string]: { x: number; y: number; width: number };
@@ -61,6 +61,7 @@ export function measureBoxes(
   root: HTMLElement,
   boxes: HTMLElement[],
   frame?: Frame,
+  positions?: ReadonlyMap<HTMLElement, AnimationState>,
 ): Measures {
   const measures: Measures = {};
   // No layout to read a transform from (display: none, happy-dom) reads as on screen.
@@ -69,7 +70,7 @@ export function measureBoxes(
   boxes.forEach((box, index) => {
     const key = box.getAttribute(ATTR_ID) || `child-${index}`;
     const at = place(box.getBoundingClientRect());
-    const { tx, ty } = parseTranslate(box);
+    const { tx, ty } = positions?.get(box) ?? parseTranslate(box);
     measures[key] = {
       // Subtracting the transform keeps this subpixel, where offsets would round.
       x: at.x - origin.x - tx,
