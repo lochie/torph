@@ -8,6 +8,7 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [
+    "adapters-example",
     "react-example",
     "svelte-example",
     "svelte-ssr-example",

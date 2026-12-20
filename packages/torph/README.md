@@ -12,6 +12,20 @@ pnpm add torph
 yarn add torph
 ```
 
+## Custom element
+
+Register once in a client module after parsing the initial HTML.
+
+```js
+import { defineTextMorph } from "torph/element";
+
+defineTextMorph();
+const label = document.querySelector("torph-text");
+label.value = "Following";
+```
+
+Use `<torph-text value="Follow">Follow</torph-text>` for the initial value. Assign numbers to `label.value` and plugin arrays to `label.plugins`.
+
 ## Usage
 
 ```tsx
@@ -35,6 +49,14 @@ import { TextMorph } from "torph";
 
 const morph = new TextMorph({ element: document.getElementById("status") });
 morph.update("Hello World");
+```
+
+## Angular
+
+Import the standalone `TorphTextDirective` from `torph/angular` in your component. Bind a string or number to an empty host.
+
+```html
+<h1 [torphText]="price()" [decimals]="2"></h1>
 ```
 
 ## Plugins

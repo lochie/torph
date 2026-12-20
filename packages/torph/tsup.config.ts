@@ -25,6 +25,16 @@ export default defineConfig((options) => {
       treeshake: true,
       minify: !options.watch,
     },
+    // Custom element
+    {
+      entry: { "element/index": "src/element/index.ts" },
+      format: ["cjs", "esm"],
+      dts: true,
+      target: "es2022",
+      treeshake: true,
+      esbuildPlugins: [aliasCorePlugin],
+      minify: !options.watch,
+    },
     // React
     {
       entry: {

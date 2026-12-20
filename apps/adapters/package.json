@@ -1,0 +1,25 @@
+{
+  "name": "adapters-example",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@angular/core": "20.3.35",
+    "@angular/compiler": "20.3.35",
+    "@angular/compiler-cli": "20.3.35",
+    "@angular/common": "20.3.35",
+    "@angular/platform-browser": "20.3.35",
+    "@angular/platform-server": "20.3.35",
+    "@babel/core": "7.29.7",
+    "babel-preset-solid": "1.9.19",
+    "solid-js": "1.9.20",
+    "preact": "10.29.8",
+    "lit": "3.3.3",
+    "typescript": "5.9.3",
+    "esbuild": "0.27.4",
+    "rxjs": "7.8.2",
+    "torph": "workspace:*"
+  },
+  "scripts": {
+    "test": "ngc -p tsconfig.json && node check.mjs"
+  }
+}
