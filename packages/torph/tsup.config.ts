@@ -77,6 +77,7 @@ export default defineConfig((options) => {
         "plugins/shatter/index": "src/plugins/shatter/index.ts",
         "plugins/stamp/index": "src/plugins/stamp/index.ts",
         "plugins/roll/index": "src/plugins/roll/index.ts",
+        "plugins/glyph-morph/index": "src/plugins/glyph-morph/index.ts",
         "plugins/lookalike/index": "src/plugins/lookalike/index.ts",
         "plugins/mask/index": "src/plugins/mask/index.ts",
         "plugins/slot/index": "src/plugins/slot/index.ts",

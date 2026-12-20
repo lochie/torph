@@ -49,6 +49,40 @@ import { mask } from "torph/plugins/mask";
 
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
+### Morphing glyphs
+
+```ts
+import { TextMorph } from "torph";
+import { glyphMorph } from "torph/plugins/glyph-morph";
+
+const morph = new TextMorph({
+  element: document.querySelector<HTMLElement>("#title")!,
+  plugins: [glyphMorph({ variant: "liquid" })],
+});
+morph.update("COLD");
+morph.update("GOLD");
+```
+
+Choose `morph` (default) for direct interpolation, `liquid` for a rounded moving edge or `ink` for a wet stroke that spreads and settles. Unchanged letters keep their IDs. Nearby contours stay aligned as new strokes grow.
+
+By default the plugin traces individual graphemes from the browser font. Wait for your font to load before animating. Results depend on font coverage and approximate the glyph. Contextual shaping, color emoji, custom font axes and complex contours may differ. Spaces and emoji presentation use ordinary text transitions.
+
+For precise input, optionally pass `glyphs`, a map from graphemes to closed SVG paths for the displayed face and weight. Use one contour per path, outer edge first, with holes in corresponding order. The baseline is y = 0 with positive y down. Set `unitsPerEm` to match the font (default 1000). Characters without paths use the browser font. Prefer short labels.
+
+#### Combining motion plugins
+
+Glyph Morph works alone. With the optional Choreography plugin, give the same instance both jobs. `persist` pairs C with G in COLD → GOLD. `decorate` draws the changing outline on that pair.
+
+```ts
+import { choreography } from "torph/plugins/choreography";
+import { glyphMorph } from "torph/plugins/glyph-morph";
+
+const glyph = glyphMorph({ variant: "ink" });
+const plugins = [choreography({ persist: glyph, decorate: glyph })];
+```
+
+With the optional Flock plugin, use `plugins: [flock({ letters: false }), glyphMorph()]` directly. Flock supplies the route and leaves letter matching to Glyph Morph. In its default letter mode, Flock can treat C and G as separate departures and arrivals, leaving no shared contour to morph.
+
 ## Documentation
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).
