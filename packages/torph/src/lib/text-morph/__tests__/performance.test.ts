@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { measureBoxes } from "../../utils/flip";
+import { releaseAnimations, snapshotAnimations } from "../../utils/animate";
 import { TextMorph } from "../index";
 import { fade, groups, scale } from "../plugins";
 import { animateEnterOrPersist } from "../utils/animate";
@@ -162,5 +164,42 @@ describe("engine work budgets", () => {
     for (const [, options] of arriving) {
       expect((options as KeyframeAnimationOptions).fill).toBe("backwards");
     }
+  });
+  it("does not read styles for boxes already exiting on the previous update", () => {
+    const element = document.createElement("span");
+    const exit = document.createElement("span");
+    exit.setAttribute(ATTR_EXITING, "");
+    const live = document.createElement("span");
+    element.append(exit, live);
+    const items = [live, exit].map(
+      (target) => ({ effect: { target } }) as unknown as Animation,
+    );
+    vi.spyOn(element, "getAnimations").mockReturnValue(items);
+    const style = vi.spyOn(globalThis, "getComputedStyle");
+    try {
+      const where = snapshotAnimations(element);
+      expect(where.has(live)).toBe(true);
+      expect(where.has(exit)).toBe(false);
+      expect(style).not.toHaveBeenCalledWith(exit);
+    } finally {
+      releaseAnimations();
+      vi.mocked(element.getAnimations).mockRestore();
+    }
+  });
+
+  it("uses the position already read for a visible box and falls back for missing entries", () => {
+    const element = document.createElement("span");
+    const a = document.createElement("span");
+    const b = document.createElement("span");
+    element.append(a, b);
+    const style = vi.spyOn(globalThis, "getComputedStyle");
+    measureBoxes(
+      element,
+      [a, b],
+      undefined,
+      new Map([[a, { tx: 1, ty: 0, opacity: 1 }]]),
+    );
+    expect(style).toHaveBeenCalledTimes(1);
+    expect(style.mock.calls[0]![0]).toBe(b);
   });
 });

@@ -1,3 +1,4 @@
+import { ATTR_EXITING } from "./constants";
 import { parseEasing, slopeAt } from "./easing";
 import type { EasingFn } from "./easing";
 
@@ -89,7 +90,8 @@ export function snapshotAnimations(root: HTMLElement) {
     else running.set(target, [animation]);
   }
   for (const [target, list] of running) {
-    if (stacked(list)) continue;
+    // Already exiting boxes never re-enter reconciliation, even when their ID returns.
+    if (target.hasAttribute(ATTR_EXITING) || stacked(list)) continue;
     const style = getComputedStyle(target);
     where.set(target, {
       transform: style.transform,

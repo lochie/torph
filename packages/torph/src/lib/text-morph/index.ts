@@ -923,6 +923,25 @@ export class TextMorph {
     // What the boxes draw, which a whole cut can make differ from the value.
     const drawn = diffed.map((s) => s.string).join("");
     const boxed = this.boxed(value);
+    if (!oldSize || !style) {
+      yield;
+      this.syncText(value);
+      this.rest(spaced(drawn, value));
+      this.previousSegments = diffed;
+      this.renderedSegments = diffed;
+      this.runParts = new Map();
+      this.isInitialRender = false;
+      element.style.width = "";
+      element.style.height = "";
+      if (boxed) {
+        yield;
+        const out = this.readSplit(new Map(), null, []);
+        yield;
+        this.split(out);
+      }
+      return;
+    }
+
     // What the morph doesn't touch stays whole: one box per run, drawn as the text draws it.
     // Mid-morph, only the runs already drawn whole, where they still hold: joining one drawn in parts would swap its boxes.
     const runs = boxed
@@ -942,30 +961,9 @@ export class TextMorph {
     const slotted = (list: Segment[]) =>
       list.some((segment) => this.isSlot(segment.kind ?? "text"));
     const clip =
-      style &&
-      this.slotInk &&
-      (slotted(segments) || slotted(this.renderedSegments))
+      this.slotInk && (slotted(segments) || slotted(this.renderedSegments))
         ? slotClip(style, this.slotInk)
         : NO_CLIP;
-
-    if (!oldSize) {
-      yield;
-      this.syncText(value);
-      this.rest(spaced(drawn, value));
-      this.previousSegments = diffed;
-      this.renderedSegments = diffed;
-      this.runParts = new Map();
-      this.isInitialRender = false;
-      element.style.width = "";
-      element.style.height = "";
-      if (boxed) {
-        yield;
-        const out = this.readSplit(new Map(), null, []);
-        yield;
-        this.split(out);
-      }
-      return;
-    }
 
     const { width: oldWidth, height: oldHeight } = oldSize;
     // A run drawn whole that this morph changes goes back to its parts first, then any word in it.
@@ -1098,7 +1096,7 @@ export class TextMorph {
       1,
     );
     // The computed line-height, unrounded; `normal` is whole pixels already, so offsetHeight is exact for it.
-    const set = parseFloat(style?.lineHeight ?? "");
+    const set = parseFloat(style.lineHeight);
     const height =
       set > 0 ? set : (element.offsetHeight || 20 * lineCount) / lineCount;
     const line = { height, clear: height + clip.top + clip.bottom };
@@ -1108,8 +1106,13 @@ export class TextMorph {
     element.style.width = `${oldWidth}px`;
     yield;
 
-    const firstFrameMeasures = measure(this.element, target.frame);
     const moving = this.readStyles(segments);
+    const firstFrameMeasures = measureBoxes(
+      element,
+      moving.settled,
+      target.frame,
+      moving.previous,
+    );
     const exitRuns = this.rectsOf(leavingRuns.claimed);
     yield;
 
