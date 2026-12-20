@@ -16,6 +16,7 @@ import { TokensDemo } from "./tokens";
 import { CountdownDemo, OdometerDemo } from "./odometer";
 import { WaveDemo } from "./wave";
 import { CaselessDemo } from "./caseless";
+import { HandwritingDemo } from "./handwriting";
 import { SquashDemo } from "./squash";
 import { RedlineCodeDemo } from "./redline";
 import { CountupDemo } from "./countup";
@@ -71,6 +72,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   tokens: { Demo: TokensDemo },
   caseless: { Demo: CaselessDemo },
   typewriter: { Demo: TypewriterDemo },
+  handwriting: { Demo: HandwritingDemo, wide: true },
   squash: { Demo: SquashDemo },
   wave: { Demo: WaveDemo },
   stamp: { Demo: StampDemo },
@@ -91,8 +93,16 @@ const INTRO = `import { blur } from "torph/plugins/blur";
   {value}
 </TextMorph>`;
 
-const usage = (name: PluginName) =>
-  `import { ${name} } from "torph/plugins/${name}";\n\nplugins={[${name}()]}`;
+const usage = (name: PluginName) => {
+  if (name === "handwriting")
+    return `import { handwriting } from "torph/plugins/handwriting";
+import strokes from "./strokes.json";
+
+// Pair the paths with the matching Note font from /docs/plugins.
+plugins={[handwriting({ strokes, variant: "pen" })]}`;
+
+  return `import { ${name} } from "torph/plugins/${name}";\n\nplugins={[${name}()]}`;
+};
 
 const Card = ({
   name,
