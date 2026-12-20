@@ -81,6 +81,7 @@ export default defineConfig((options) => {
         "plugins/mask/index": "src/plugins/mask/index.ts",
         "plugins/slot/index": "src/plugins/slot/index.ts",
         "plugins/dissolve/index": "src/plugins/dissolve/index.ts",
+        "rich-text/index": "src/rich-text/index.ts",
         "plugins/ripple/index": "src/plugins/ripple/index.ts",
       },
       format: ["cjs", "esm"],

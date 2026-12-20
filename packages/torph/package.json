@@ -167,6 +167,11 @@
       "import": "./dist/plugins/ripple/index.mjs",
       "require": "./dist/plugins/ripple/index.js"
     },
+    "./rich-text": {
+      "types": "./dist/rich-text/index.d.ts",
+      "import": "./dist/rich-text/index.mjs",
+      "require": "./dist/rich-text/index.js"
+    },
     "./debug": {
       "types": "./dist/debug/index.d.ts",
       "import": "./dist/debug/index.mjs",
