@@ -52,9 +52,24 @@ export default defineConfig((options) => {
       esbuildPlugins: [aliasCorePlugin],
       minify: !options.watch,
     },
+    // Keep each Equation import self-contained so size reports count its full renderer.
+    {
+      entry: {
+        "equation/index": "src/equation/index.ts",
+        "plugins/equation/latex": "src/plugins/equation/latex.ts",
+      },
+      format: ["cjs", "esm"],
+      splitting: false,
+      dts: true,
+      target: "es2022",
+      treeshake: true,
+      esbuildPlugins: [aliasCorePlugin],
+      minify: !options.watch,
+    },
     // Plugins: one entry each, so a page ships only the ones it imports
     {
       entry: {
+        "plugins/equation/index": "src/plugins/equation/index.ts",
         "plugins/blur/index": "src/plugins/blur/index.ts",
         "plugins/words/index": "src/plugins/words/index.ts",
         "plugins/scramble/index": "src/plugins/scramble/index.ts",

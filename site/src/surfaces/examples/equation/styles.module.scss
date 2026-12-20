@@ -1,0 +1,12 @@
+.step {
+  width: 100%;
+  height: 100%;
+  font-size: 1.75rem;
+  color: #fff;
+  cursor: pointer;
+  --torph-cancel: var(--primary);
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-color);
+  }
+}

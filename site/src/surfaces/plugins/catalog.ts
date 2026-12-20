@@ -25,6 +25,7 @@ export const GROUPS = [
         summary: "Each place turns over to its new character.",
       },
       { name: "flap", summary: "Letters flip like a departure board." },
+      { name: "equation", summary: "Follow each term as the equation changes." },
     ],
   },
   {

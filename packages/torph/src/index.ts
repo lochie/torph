@@ -36,3 +36,6 @@ export {
   segmentNumber,
 } from "./lib/text-morph/utils/number";
 export type { NumberSegment } from "./lib/text-morph/utils/number";
+export type { EquationOptions } from "./plugins/equation";
+export type { DerivationOptions } from "./plugins/equation/latex";
+export type { CreateEquationOptions } from "./equation";

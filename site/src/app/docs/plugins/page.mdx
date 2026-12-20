@@ -61,3 +61,32 @@ plugins={[classic(), scale()]}          // plus a slight grow as text arrives
 ## Re-renders
 
 A new array on every render is fine. torph matches plugins by name and options, and only rebuilds the morph when one of those changes.
+
+## Equation
+
+Use [equation()](/plugins#equation) for plain text. A slash stacks the numerator and denominator. Parentheses keep a factor together as it moves.
+
+```tsx
+import { equation } from "torph/plugins/equation";
+
+<TextMorph plugins={[equation({ variant: "balance" })]}>{value}</TextMorph>;
+```
+
+For nested fractions and cancellation marks, give [the equation player](/examples#equation) a list of steps. It typesets a subset of LaTeX with native MathML. Your app supplies the maths.
+
+```js
+import { createEquation } from "torph/equation";
+
+const player = createEquation({
+  element: document.getElementById("formula"),
+  format: "latex",
+  steps: [
+    String.raw`\frac{3x}{3}=2`,
+    String.raw`\frac{\cancel{3}x}{\cancel{3}}=2`,
+    "x=2",
+  ],
+});
+player.play();
+```
+
+Call `next()` and `back()` to step through by hand. Call `destroy()` on unmount.

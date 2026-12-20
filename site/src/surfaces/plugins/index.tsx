@@ -11,6 +11,7 @@ import { BlurDemo } from "./blur";
 import { ScrambleDemo } from "./scramble";
 import { WordsDemo } from "./words";
 import { FlapDemo } from "./flap";
+import { EquationDemo } from "./equation";
 import { TypewriterDemo } from "./typewriter";
 import { TokensDemo } from "./tokens";
 import { CountdownDemo, OdometerDemo } from "./odometer";
@@ -59,6 +60,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   slot: { Demo: SlotDemo },
   reveal: { Demo: RevealDemo },
   flap: { Demo: FlapDemo },
+  equation: { Demo: EquationDemo, wide: true },
   redline: {
     Demo: () => (
       <>

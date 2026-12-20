@@ -32,6 +32,21 @@
       "import": "./dist/vue/index.mjs",
       "require": "./dist/vue/index.js"
     },
+    "./equation": {
+      "types": "./dist/equation/index.d.ts",
+      "import": "./dist/equation/index.mjs",
+      "require": "./dist/equation/index.js"
+    },
+    "./plugins/equation": {
+      "types": "./dist/plugins/equation/index.d.ts",
+      "import": "./dist/plugins/equation/index.mjs",
+      "require": "./dist/plugins/equation/index.js"
+    },
+    "./plugins/equation/latex": {
+      "types": "./dist/plugins/equation/latex.d.ts",
+      "import": "./dist/plugins/equation/latex.mjs",
+      "require": "./dist/plugins/equation/latex.js"
+    },
     "./plugins/blur": {
       "types": "./dist/plugins/blur/index.d.ts",
       "import": "./dist/plugins/blur/index.mjs",
