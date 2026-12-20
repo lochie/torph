@@ -16,6 +16,7 @@ import { TokensDemo } from "./tokens";
 import { CountdownDemo, OdometerDemo } from "./odometer";
 import { WaveDemo } from "./wave";
 import { CaselessDemo } from "./caseless";
+import { GlyphMorphDemo } from "./glyph-morph";
 import { SquashDemo } from "./squash";
 import { RedlineCodeDemo } from "./redline";
 import { CountupDemo } from "./countup";
@@ -71,6 +72,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   tokens: { Demo: TokensDemo },
   caseless: { Demo: CaselessDemo },
   typewriter: { Demo: TypewriterDemo },
+  glyphMorph: { Demo: GlyphMorphDemo, wide: true },
   squash: { Demo: SquashDemo },
   wave: { Demo: WaveDemo },
   stamp: { Demo: StampDemo },
@@ -92,7 +94,7 @@ const INTRO = `import { blur } from "torph/plugins/blur";
 </TextMorph>`;
 
 const usage = (name: PluginName) =>
-  `import { ${name} } from "torph/plugins/${name}";\n\nplugins={[${name}()]}`;
+  `import { ${name} } from "torph/plugins/${name.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase())}";\n\nplugins={[${name}()]}`;
 
 const Card = ({
   name,

@@ -36,6 +36,7 @@ const entries = [
   { name: "plugins/shatter", path: "plugins/shatter/index.mjs" },
   { name: "plugins/stamp", path: "plugins/stamp/index.mjs" },
   { name: "plugins/roll", path: "plugins/roll/index.mjs" },
+  { name: "plugins/glyph-morph", path: "plugins/glyph-morph/index.mjs" },
   { name: "plugins/lookalike", path: "plugins/lookalike/index.mjs" },
   { name: "plugins/mask", path: "plugins/mask/index.mjs" },
   { name: "plugins/slot", path: "plugins/slot/index.mjs" },

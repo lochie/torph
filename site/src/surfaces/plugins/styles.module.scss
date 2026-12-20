@@ -122,6 +122,22 @@
   color: #fff;
 }
 
+[id="glyphMorph"] {
+  .stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @media (max-width: 600px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .morph {
+    font-size: 2rem;
+    font-weight: 650;
+    font-variant-ligatures: none;
+  }
+}
+
 .mono {
   font-family: var(--font-mono);
   font-size: 1.125rem;

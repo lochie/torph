@@ -142,6 +142,11 @@
       "import": "./dist/plugins/roll/index.mjs",
       "require": "./dist/plugins/roll/index.js"
     },
+    "./plugins/glyph-morph": {
+      "types": "./dist/plugins/glyph-morph/index.d.ts",
+      "import": "./dist/plugins/glyph-morph/index.mjs",
+      "require": "./dist/plugins/glyph-morph/index.js"
+    },
     "./plugins/lookalike": {
       "types": "./dist/plugins/lookalike/index.d.ts",
       "import": "./dist/plugins/lookalike/index.mjs",
