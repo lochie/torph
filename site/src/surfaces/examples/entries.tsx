@@ -37,6 +37,7 @@ import {
   Wallet,
 } from "@/surfaces/demos";
 import { ShowcaseFrame } from "@/surfaces/plugins/showcase";
+import { EquationSteps } from "./equation";
 
 const PluginLabel = ({ names }: { names: string[] }) => (
   <>
@@ -58,6 +59,7 @@ export type Demo = {
 /** Hand-ordered: each section opens with the plainest use of what it covers. */
 export const DEMOS: Demo[] = [
   { Component: Install },
+  { Component: EquationSteps, label: "Equation · LaTeX" },
   { Component: BubbleSlider },
   { Component: RangeShove },
   {
