@@ -35,6 +35,10 @@ export default defineComponent({
     },
     debug: { type: Boolean, default: undefined },
     willChange: { type: Boolean, default: undefined },
+    suspendOffscreen: {
+      type: Boolean,
+      default: DEFAULT_TEXT_MORPH_OPTIONS.suspendOffscreen,
+    },
     disabled: { type: Boolean, default: DEFAULT_TEXT_MORPH_OPTIONS.disabled },
     respectReducedMotion: {
       type: Boolean,
@@ -62,6 +66,7 @@ export default defineComponent({
       ease: props.ease as TextMorphProps["ease"],
       debug: props.debug,
       willChange: props.willChange,
+      suspendOffscreen: props.suspendOffscreen,
       disabled: props.disabled,
       respectReducedMotion: props.respectReducedMotion,
       plugins: props.plugins,

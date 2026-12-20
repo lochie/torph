@@ -1,3 +1,4 @@
+import { watchOffscreen } from "./utils/offscreen";
 import type { TextMorphOptions } from "./types";
 import { BASE_DEFAULTS, type Segment } from "../utils/types";
 import { resolveEase } from "../utils/spring";
@@ -169,6 +170,7 @@ type Scene = {
 type Claimed = [AnyPlugin, HTMLElement[], DOMRect[]][];
 export const DEFAULT_TEXT_MORPH_OPTIONS = {
   ...BASE_DEFAULTS,
+  suspendOffscreen: false,
   debug: false,
 } as const satisfies Omit<TextMorphOptions, "element">;
 
@@ -566,6 +568,8 @@ export class TextMorph {
   // Runs drawn as one box, by their joined ID: what to split them back into when they change.
   private runParts = new Map<string, Segment[]>();
   private isInitialRender = true;
+  private offscreen = false;
+  private unobserve?: () => void;
   private reducedMotion: ReducedMotionState | null = null;
   private srNode: HTMLElement | null = null;
   // Set at rest: the value as one run of text, laid out by the browser rather than in boxes.
@@ -636,6 +640,22 @@ export class TextMorph {
 
     this.options = { ...rest, ease, duration };
 
+    if (this.options.suspendOffscreen) {
+      this.unobserve ??= watchOffscreen(this.element, (outside) => {
+        this.offscreen = outside;
+        // Settle even if the feed stops, without superseding an author's scheduled update.
+        if (outside && this.morphing && !this.pending) {
+          this.pending = { value: this.data };
+          queued.add(this);
+          schedule();
+        }
+      });
+    } else if (this.unobserve) {
+      this.unobserve();
+      this.unobserve = undefined;
+      this.offscreen = false;
+    }
+
     if (!this.options.respectReducedMotion) {
       this.reducedMotion?.destroy();
       this.reducedMotion = null;
@@ -677,6 +697,7 @@ export class TextMorph {
     // With the stand-in gone, the text is the only copy left to read.
     this.textNode?.removeAttribute("aria-hidden");
     this.textNode = null;
+    this.unobserve?.();
     this.reducedMotion?.destroy();
     clearContainerTransition(this.element);
     this.element.getAnimations().forEach((anim) => anim.cancel());
@@ -760,9 +781,20 @@ export class TextMorph {
           })
         : value;
 
-    if (formatted === this.data) return;
+    const suspending = this.offscreen && this.morphing;
+    if (formatted === this.data && !suspending) return;
     this.data = formatted;
     this.stopTween();
+
+    if (suspending) {
+      // Removing the boxes alone leaves their animations running on detached nodes.
+      for (const animation of this.element.getAnimations({ subtree: true })) {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        if (target && target !== this.element) animation.cancel();
+      }
+      this.options.onAnimationCancel?.();
+      if (!this.hasSetup) return; // A cancellation callback may have destroyed the instance.
+    }
 
     if (this.isDisabled()) {
       if (typeof formatted === "string") {
@@ -783,16 +815,23 @@ export class TextMorph {
       return;
     }
 
-    // A hidden tab draws no frames, so exits would never finish: drawn at rest as at first,
-    // which keeps the segments, so the first change once it's back still morphs.
+    // Keep segments at rest so the first visible change still morphs.
     if (
-      typeof document !== "undefined" &&
-      document.visibilityState === "hidden"
+      this.offscreen ||
+      (typeof document !== "undefined" && document.visibilityState === "hidden")
     ) {
-      this.generation++;
-      this.morphing = false;
-      clearContainerTransition(this.element);
-      this.abort?.abort();
+      if (this.morphing) {
+        clearTimeout(this.settling);
+        this.generation++;
+        this.morphing = false;
+        clearContainerTransition(this.element);
+        this.abort?.abort();
+        this.waits = [];
+        this.spent.clear();
+      }
+      // Classic only needs the latest segments for the next visible diff. Plugins may rely on the history.
+      if (this.offscreen && this.plugins === CLASSIC)
+        this.previousSegments = [];
       this.isInitialRender = true;
     }
 
@@ -1230,6 +1269,16 @@ export class TextMorph {
 
   /** Swaps the boxes for one run of text — the browser's own layout, kerning and shaping. */
   private rest(value: string) {
+    // A single line can keep its three measurement points across offscreen updates.
+    const line = this.textNode?.lastChild;
+    if (
+      line?.nodeType === Node.TEXT_NODE &&
+      this.textNode?.childNodes.length === 2 &&
+      !value.includes("\n")
+    ) {
+      line.nodeValue = value || "\u200B";
+      return;
+    }
     for (const node of Array.from(this.element.childNodes)) {
       if (node !== this.srNode) node.remove();
     }
@@ -1605,6 +1654,7 @@ export class TextMorph {
   }
 
   private leave = (box: HTMLElement) => {
+    if (box.parentNode !== this.element) return; // A late exit can outlive its boxes.
     // Still holding its place: it goes when the line closes up.
     if (box.hasAttribute(ATTR_LINGER)) this.spent.add(box);
     else if (box.isConnected) box.remove();

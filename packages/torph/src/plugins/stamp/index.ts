@@ -14,27 +14,32 @@ const IMPACT = 0.45;
 /** New text slams down like a rubber stamp, and the line shudders when it lands. */
 export function stamp({ lift = 1.8 }: StampOptions = {}): TorphPlugin<State> {
   /** The whole line shakes once per morph, at the moment of impact. */
-  const shake = (box: HTMLElement, state: State, duration: number) => {
+  const shake = (
+    box: HTMLElement,
+    state: State,
+    duration: number,
+    signal: AbortSignal,
+  ) => {
     if (state.shaken) return [];
     state.shaken = true;
     const root = box.closest<HTMLElement>("[torph-root]");
     if (!root) return [];
-    return [
-      root.animate(
-        [
-          { transform: "none" },
-          { transform: "translate(0, 0.05em)" },
-          { transform: "translate(-0.02em, -0.02em)" },
-          { transform: "translate(0.01em, 0.01em)" },
-          { transform: "none" },
-        ],
-        {
-          duration: duration * 0.4,
-          delay: duration * IMPACT,
-          composite: "add",
-        },
-      ),
-    ];
+    const motion = root.animate(
+      [
+        { transform: "none" },
+        { transform: "translate(0, 0.05em)" },
+        { transform: "translate(-0.02em, -0.02em)" },
+        { transform: "translate(0.01em, 0.01em)" },
+        { transform: "none" },
+      ],
+      {
+        duration: duration * 0.4,
+        delay: duration * IMPACT,
+        composite: "add",
+      },
+    );
+    signal.addEventListener("abort", () => motion.cancel(), { once: true });
+    return [motion];
   };
   return {
     ...classic(),
@@ -46,7 +51,7 @@ export function stamp({ lift = 1.8 }: StampOptions = {}): TorphPlugin<State> {
     runs: { claim: () => true },
     animate: {
       text: {
-        enter: (box, { delta, from, duration, state, animate }) => [
+        enter: (box, { delta, from, duration, state, animate, signal }) => [
           animate(
             box,
             [
@@ -60,7 +65,7 @@ export function stamp({ lift = 1.8 }: StampOptions = {}): TorphPlugin<State> {
             ],
             { duration, fill: "backwards" },
           ),
-          ...shake(box, state, duration),
+          ...shake(box, state, duration, signal),
         ],
         exit: (box, { delta, duration, animate }) => [
           animate(

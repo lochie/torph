@@ -63,6 +63,7 @@ export class MorphController {
       decimals: options.decimals,
       debug: options.debug,
       willChange: options.willChange,
+      suspendOffscreen: options.suspendOffscreen,
       disabled: options.disabled,
       respectReducedMotion: options.respectReducedMotion,
       plugins: pluginsKey(options.plugins),

@@ -17,6 +17,7 @@
     ease = undefined,
     debug = DEFAULT_TEXT_MORPH_OPTIONS.debug,
     willChange = undefined,
+    suspendOffscreen = DEFAULT_TEXT_MORPH_OPTIONS.suspendOffscreen,
     disabled = DEFAULT_TEXT_MORPH_OPTIONS.disabled,
     respectReducedMotion = DEFAULT_TEXT_MORPH_OPTIONS.respectReducedMotion,
     onAnimationStart = undefined,
@@ -32,7 +33,7 @@
 
   const options = $derived({
     locale, duration, ease, debug, willChange,
-    disabled, respectReducedMotion, plugins,
+    disabled, suspendOffscreen, respectReducedMotion, plugins,
     onAnimationStart, onAnimationComplete, onAnimationCancel,
   });
 
