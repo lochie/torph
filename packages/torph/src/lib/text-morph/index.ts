@@ -474,6 +474,31 @@ const inFlowBoxes = (element: HTMLElement) =>
       !child.hasAttribute(ATTR_TEXT),
   );
 
+const frames = new Map<TextMorph, [string | number, number?]>();
+let frameId: number | undefined;
+
+function releaseFrame() {
+  if (frameId !== undefined && typeof cancelAnimationFrame === "function")
+    cancelAnimationFrame(frameId);
+  frameId = undefined;
+  document.removeEventListener("visibilitychange", drainHidden);
+}
+
+function dropFrame(instance: TextMorph) {
+  if (frameId !== undefined && frames.delete(instance) && !frames.size)
+    releaseFrame();
+}
+
+function drainHidden() {
+  if (document.visibilityState === "hidden") drainFrame();
+}
+
+function drainFrame() {
+  // queue() removes this entry and releases the shared clock when it removes the last one.
+  for (const [instance, [value, cursorIndex]] of frames)
+    instance.queue(value, cursorIndex);
+}
+
 const queued = new Set<TextMorph>();
 let scheduled = false;
 let flushing = false;
@@ -665,6 +690,7 @@ export class TextMorph {
   }
 
   destroy() {
+    dropFrame(this);
     queued.delete(this);
     this.pending = null;
     this.steps = null;
@@ -708,9 +734,27 @@ export class TextMorph {
 
   /** `cursorIndex` switches a single-number value from place matching to caret matching. */
   update(value: HTMLElement | string | number, cursorIndex?: number) {
+    dropFrame(this);
     this.pending = { value, cursorIndex };
     queued.add(this);
     flush();
+  }
+
+  /** Coalesce bursts into one update per frame. Only the final value and cursor are rendered. */
+  updateOnFrame(value: string | number, cursorIndex?: number) {
+    if (
+      typeof document === "undefined" ||
+      typeof requestAnimationFrame !== "function" ||
+      typeof cancelAnimationFrame !== "function" ||
+      document.visibilityState === "hidden"
+    ) {
+      this.queue(value, cursorIndex);
+      return;
+    }
+    frames.set(this, [value, cursorIndex]);
+    if (frameId !== undefined) return;
+    document.addEventListener("visibilitychange", drainHidden);
+    frameId = requestAnimationFrame(drainFrame);
   }
 
   /**
@@ -719,6 +763,7 @@ export class TextMorph {
    * @internal
    */
   queue(value: HTMLElement | string | number, cursorIndex?: number) {
+    dropFrame(this);
     this.pending = { value, cursorIndex };
     queued.add(this);
     schedule();

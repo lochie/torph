@@ -37,6 +37,17 @@ const morph = new TextMorph({ element: document.getElementById("status") });
 morph.update("Hello World");
 ```
 
+### High-frequency updates
+
+Use `morph.updateOnFrame(value, cursorIndex?)` for streams where only the latest value matters. Calls on the same instance before a frame share a single update. Multiple instances share layout work. A direct `update()` overrides pending frame work immediately. Destroying the instance cancels its pending update. Hidden documents and environments without animation frames use the microtask queue.
+
+```ts
+morph.update("Waiting");
+for (const value of readings) morph.updateOnFrame(value);
+```
+
+Intermediate values produce no animation callbacks or accessibility announcements. Keep using `update()` for synchronous reads and changes that must all be delivered.
+
 ## Plugins
 
 A plugin changes how text is cut up and how it moves. Each builds on `classic()`, torph's own look, and changes only what it's about:
