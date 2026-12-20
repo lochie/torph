@@ -37,6 +37,31 @@ const morph = new TextMorph({ element: document.getElementById("status") });
 morph.update("Hello World");
 ```
 
+## Rich text
+
+```ts
+import { createRichText } from "torph/rich-text";
+
+const rich = createRichText(element);
+const read = { key: "read", text: "Read the" };
+const guide = { key: "docs", tag: "a", href: "/docs", text: "guide" } as const;
+rich.update([read, guide]);
+
+// On a later action
+rich.update([read, { key: "new", tag: "strong", text: "new" }, guide]);
+
+// On unmount
+rich.destroy();
+```
+
+Use a dedicated container. Each part gets a unique, stable key and moves as an inline block. Use one part per word for independent movement. Adjacent parts have a space unless the latter sets `spaceBefore: false`. Supported tags are `span` (default), `strong`, `em`, `mark`, `code` and `a`. Style them with CSS. Text is literal. Links accept HTTP(S), mail, phone and relative destinations resolving to these protocols.
+
+Plain closing punctuation with `spaceBefore: false` travels with the preceding word, outside its semantic tag. Give repeated punctuation distinct keys. Use `motion: "arc"` to bend the paths or `motion: "cascade"` to stagger the words within the same duration. Use `motion: "wave"` to lift words in sequence. With `motion: "fold"`, inserted words and those whose text or tag changed turn over. Unchanged neighbours slide into place as needed. The default is `"glide"`.
+
+Keep the same key when moving between `span`, `em` and `strong`. The text node survives and the browser interpolates changes to color, weight, oblique angle and compatible variable-font axes. Use the same axis tags in every style for continuous interpolation. For example, with a font supporting both axes, set `font-variation-settings: "slnt" 0, "wght" 400` normally and `"slnt" -10, "wght" 350` for emphasis. Set `font-style: normal` when controlling slant directly.
+
+The first update renders immediately. Later updates move retained parts and reveal new text. Removed parts disappear immediately by default. Set `exit: "fade"` to fade a non-interactive visual copy at the old position. The copy leaves on a new update, scroll, resize or teardown. Keep the key and tag to preserve the same node, focus, event listeners and selection endpoints inside retained text nodes. Removing a link or changing its tag replaces that node. The controller accepts `motion`, `exit`, `duration`, `ease`, `disabled` and `respectReducedMotion`. Destruction cancels motion and leaves the final content readable.
+
 ## Plugins
 
 A plugin changes how text is cut up and how it moves. Each builds on `classic()`, torph's own look, and changes only what it's about:

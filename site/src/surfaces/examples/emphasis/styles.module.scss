@@ -1,0 +1,64 @@
+@font-face {
+  font-family: "Torph Recursive";
+  src: url("/fonts/rich-text/recursive.woff2") format("woff2");
+  font-weight: 300 1000;
+  font-display: swap;
+}
+
+.emphasis {
+  width: 100%;
+  text-align: center;
+}
+
+.control {
+  position: relative;
+  color: #fff;
+  cursor: pointer;
+  font:
+    400 1.5rem/1.45 "Torph Recursive",
+    var(--font-secondary);
+  text-wrap: balance;
+  user-select: none;
+  &:focus-visible {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 4px;
+  }
+}
+.line {
+  display: block;
+  span,
+  strong {
+    font-variation-settings:
+      "wght" 360,
+      "MONO" 0,
+      "CASL" 0,
+      "CRSV" 0,
+      "slnt" 0;
+  }
+  strong {
+    color: var(--primary);
+    font-weight: 400;
+    font-variation-settings:
+      "wght" 900,
+      "MONO" 1,
+      "CASL" 1,
+      "CRSV" 1,
+      "slnt" -15;
+  }
+}
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--primary);
+  pointer-events: none;
+  transform-origin: left center;
+}
+.meaning {
+  display: block;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--color);
+}

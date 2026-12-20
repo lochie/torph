@@ -40,6 +40,7 @@ const entries = [
   { name: "plugins/mask", path: "plugins/mask/index.mjs" },
   { name: "plugins/slot", path: "plugins/slot/index.mjs" },
   { name: "plugins/dissolve", path: "plugins/dissolve/index.mjs" },
+  { name: "rich-text", path: "rich-text/index.mjs" },
   { name: "plugins/ripple", path: "plugins/ripple/index.mjs" },
 ];
 

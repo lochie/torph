@@ -36,6 +36,7 @@ import {
   Versions,
   Wallet,
 } from "@/surfaces/demos";
+import { Emphasis } from "./emphasis";
 import { ShowcaseFrame } from "@/surfaces/plugins/showcase";
 
 const PluginLabel = ({ names }: { names: string[] }) => (
@@ -51,12 +52,14 @@ const PluginLabel = ({ names }: { names: string[] }) => (
 );
 
 export type Demo = {
+  id?: string;
   label?: React.ReactNode;
   Component: ComponentType;
 };
 
 /** Hand-ordered: each section opens with the plainest use of what it covers. */
 export const DEMOS: Demo[] = [
+  { id: "rich-text", label: "Rich text", Component: Emphasis },
   { Component: Install },
   { Component: BubbleSlider },
   { Component: RangeShove },
