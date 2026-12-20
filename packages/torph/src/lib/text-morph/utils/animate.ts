@@ -1,3 +1,4 @@
+import { slide, takeVelocity } from "./slide";
 import type { AnimationState } from "../../utils/animate";
 import { ARRIVE, cancelAnimations, fadeDuration } from "../../utils/animate";
 
@@ -53,6 +54,7 @@ export function animateEnterOrPersist(
 ) {
   const { deltaX, deltaY, isNew, duration, ease } = options;
 
+  const velocity = takeVelocity(child, duration);
   const prev = cancelAnimations(child, options.previous);
 
   const startX = deltaX + prev.tx;
@@ -62,19 +64,7 @@ export function animateEnterOrPersist(
   if (!isNew && startX === 0 && startY === 0 && startOpacity === 1) return [];
 
   const motion = [
-    child.animate(
-      [
-        {
-          transform: `translate(${startX}px, ${startY}px)`,
-        },
-        { transform: "none" },
-      ],
-      {
-        duration,
-        easing: ease,
-        fill: ARRIVE,
-      },
-    ),
+    slide(child, startX, startY, duration, ease, isNew ? undefined : velocity),
   ];
 
   if (startOpacity < 1) {

@@ -32,6 +32,7 @@ import {
   transitionContainerSize,
   type AnimationState,
 } from "../utils/animate";
+import { copySlide } from "./utils/slide";
 import { animateEnterOrPersist } from "./utils/animate";
 import {
   type AnyPlugin,
@@ -460,6 +461,7 @@ function fitLetters(
           effect.getKeyframes(),
           effect.getTiming() as KeyframeAnimationOptions,
         );
+        copySlide(animation, box, copy);
         copy.currentTime = animation.currentTime;
         trackAnimation(box, copy);
       }
