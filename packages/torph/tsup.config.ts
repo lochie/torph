@@ -55,6 +55,7 @@ export default defineConfig((options) => {
     // Plugins: one entry each, so a page ships only the ones it imports
     {
       entry: {
+        "plugins/variable-font/index": "src/plugins/variable-font/index.ts",
         "plugins/blur/index": "src/plugins/blur/index.ts",
         "plugins/words/index": "src/plugins/words/index.ts",
         "plugins/scramble/index": "src/plugins/scramble/index.ts",

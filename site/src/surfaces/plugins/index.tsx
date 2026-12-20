@@ -11,6 +11,7 @@ import { BlurDemo } from "./blur";
 import { ScrambleDemo } from "./scramble";
 import { WordsDemo } from "./words";
 import { FlapDemo } from "./flap";
+import { VariableFontDemo } from "./variable-font";
 import { TypewriterDemo } from "./typewriter";
 import { TokensDemo } from "./tokens";
 import { CountdownDemo, OdometerDemo } from "./odometer";
@@ -71,6 +72,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   tokens: { Demo: TokensDemo },
   caseless: { Demo: CaselessDemo },
   typewriter: { Demo: TypewriterDemo },
+  variableFont: { Demo: VariableFontDemo, wide: true },
   squash: { Demo: SquashDemo },
   wave: { Demo: WaveDemo },
   stamp: { Demo: StampDemo },
@@ -92,7 +94,7 @@ const INTRO = `import { blur } from "torph/plugins/blur";
 </TextMorph>`;
 
 const usage = (name: PluginName) =>
-  `import { ${name} } from "torph/plugins/${name}";\n\nplugins={[${name}()]}`;
+  `import { ${name} } from "torph/plugins/${name === "variableFont" ? "variable-font" : name}";\n\nplugins={[${name}()]}`;
 
 const Card = ({
   name,
