@@ -14,6 +14,7 @@ const entries = [
   { name: "vue", path: "vue/index.mjs" },
   { name: "svelte", path: "svelte/index.mjs" },
   { name: "debug", path: "debug/index.mjs" },
+  { name: "plugins/handwriting", path: "plugins/handwriting/index.mjs" },
   { name: "plugins/blur", path: "plugins/blur/index.mjs" },
   { name: "plugins/words", path: "plugins/words/index.mjs" },
   { name: "plugins/scramble", path: "plugins/scramble/index.mjs" },
