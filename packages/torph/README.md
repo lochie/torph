@@ -53,6 +53,10 @@ See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).
 
+### Changing direction
+
+With the default easing, a letter or word already sliding to a new position carries its velocity into the next slide. Very sharp turns are bounded to limit overshoot. The duration stays the same. Custom easing curves, springs and motion supplied by plugins keep their own timing.
+
 ## Found this useful?
 
 Follow me on [Twitter](https://twitter.com/lochieaxon).
