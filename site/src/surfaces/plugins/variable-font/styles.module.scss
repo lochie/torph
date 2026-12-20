@@ -1,0 +1,63 @@
+@font-face {
+  font-family: "Torph Flex";
+  src: url("/fonts/variable-font/roboto-flex.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Torph Serif Italic";
+  src: url("/fonts/variable-font/roboto-serif-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.sample {
+  display: grid;
+  align-items: center;
+  justify-items: stretch;
+  color: #fff;
+  font:
+    500 2rem/1.2 "Torph Flex",
+    var(--font-primary);
+  white-space: pre;
+  > * {
+    grid-area: 1 / 1;
+    // Complementary masks let the two faces trade places without doubling the text.
+    margin: -0.3em;
+    padding: 0.3em;
+    mask-image: linear-gradient(to right, transparent 47%, black 53%);
+    mask-size: 216% 100%;
+    mask-repeat: no-repeat;
+    &:last-child {
+      mask-image: linear-gradient(to right, black 47%, transparent 53%);
+    }
+    transition-property: none;
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: mask-position;
+    }
+  }
+}
+
+.light {
+  font-variation-settings:
+    "wght" 300,
+    "wdth" 92,
+    "slnt" 0;
+}
+.heavy {
+  font-variation-settings:
+    "wght" 900,
+    "wdth" 115,
+    "slnt" -10;
+}
+.sans {
+  font-variation-settings:
+    "wght" 680,
+    "wdth" 94,
+    "slnt" 0;
+}
+.serif {
+  font-family: "Torph Serif Italic", Georgia, serif;
+  font-variation-settings:
+    "wght" 420,
+    "wdth" 106;
+}
