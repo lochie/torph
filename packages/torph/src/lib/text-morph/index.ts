@@ -554,7 +554,7 @@ export class TextMorph {
   private given: Options = {};
   private options: Omit<Options, "ease"> & { ease?: string } = {};
 
-  private data: HTMLElement | string;
+  private data?: HTMLElement | string;
 
   private currentMeasures: Measures = {};
   private prevMeasures: Measures = {};
@@ -604,7 +604,6 @@ export class TextMorph {
 
   constructor({ element, ...options }: TextMorphOptions) {
     this.element = element;
-    this.data = "";
     // Set, the author's list replaces torph's own; `[]` is the engine alone. Fixed once built: a plugin's CSS, state and teardown come with the instance.
     this.plugins = options.plugins ?? CLASSIC;
     this.owners = kindOwners(this.plugins);

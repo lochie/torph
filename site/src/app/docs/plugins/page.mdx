@@ -41,6 +41,12 @@ plugins={[{ ...blur(), letters: false }]} // whole words
 
 List several and they run in order: the first plugin with a hook for a piece of text moves it, and the first that claims a word cuts it up.
 
+## Handwriting
+
+Try [handwriting()](/plugins#handwriting). Click “Hello!” to erase it from the last stroke back to the first. Click again to write it. In “Love” → “Lovely”, only “ly” is drawn.
+
+For the same effect, save the [stroke paths](/fonts/handwriting/strokes.json) as `strokes.json` and pair them with the matching Note font for [pen](/fonts/handwriting/note-pen.woff2), [brush](/fonts/handwriting/note-brush.woff2) or [pencil](/fonts/handwriting/note-pencil.woff2). The paths follow the pen in drawing order, with 100 units per em and the baseline at 76. Letters without a path use a reveal in the current typeface.
+
 ## Leaving parts out
 
 To drop part of the default look, list the parts you want:

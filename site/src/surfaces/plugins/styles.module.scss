@@ -122,6 +122,41 @@
   color: #fff;
 }
 
+[id="handwriting"] {
+  .stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @media (max-width: 600px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+@each $face in pen, brush, pencil {
+  @font-face {
+    font-family: "Note #{$face}";
+    src: url("/fonts/handwriting/note-#{$face}.woff2") format("woff2");
+    font-display: swap;
+  }
+}
+
+[id="handwriting"] {
+  .morph {
+    font:
+      400 3rem/1.2 "Note pen",
+      var(--font-primary);
+    font-kerning: none;
+    font-variant-ligatures: none;
+    letter-spacing: 0;
+  }
+  .stage:nth-child(2) .morph {
+    font-family: "Note brush", var(--font-primary);
+  }
+  .stage:nth-child(3) .morph {
+    font-family: "Note pencil", var(--font-primary);
+  }
+}
+
 .mono {
   font-family: var(--font-mono);
   font-size: 1.125rem;
