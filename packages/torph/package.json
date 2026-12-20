@@ -32,6 +32,11 @@
       "import": "./dist/vue/index.mjs",
       "require": "./dist/vue/index.js"
     },
+    "./plugins/variable-font": {
+      "types": "./dist/plugins/variable-font/index.d.ts",
+      "import": "./dist/plugins/variable-font/index.mjs",
+      "require": "./dist/plugins/variable-font/index.js"
+    },
     "./plugins/blur": {
       "types": "./dist/plugins/blur/index.d.ts",
       "import": "./dist/plugins/blur/index.mjs",

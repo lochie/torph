@@ -24,6 +24,7 @@ export type {
   RunHooks,
   Motion,
 } from "./lib/text-morph/plugin";
+export type { VariableFontOptions } from "./plugins/variable-font";
 export type { SpringParams } from "./lib/utils/spring";
 export { segmentText } from "./lib/text-morph/utils/segment";
 export type { Segment } from "./lib/text-morph/utils/segment";
