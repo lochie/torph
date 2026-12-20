@@ -19,6 +19,11 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
+    "./element": {
+      "types": "./dist/element/index.d.ts",
+      "import": "./dist/element/index.mjs",
+      "require": "./dist/element/index.js"
+    },
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.mjs",
@@ -167,6 +172,10 @@
       "import": "./dist/plugins/ripple/index.mjs",
       "require": "./dist/plugins/ripple/index.js"
     },
+    "./angular": {
+      "types": "./dist/angular/index.d.mts",
+      "import": "./dist/angular/index.mjs"
+    },
     "./debug": {
       "types": "./dist/debug/index.d.ts",
       "import": "./dist/debug/index.mjs",
@@ -186,7 +195,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\" && tsup && node scripts/build-svelte.mjs",
+    "build": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\" && tsup && node scripts/build-svelte.mjs && ngc -p angular/tsconfig.json",
     "dev": "tsup --watch",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
@@ -210,12 +219,16 @@
     "dist/*"
   ],
   "peerDependencies": {
+    "@angular/core": ">=20.3.0",
     "react": ">=18",
     "react-dom": ">=18",
     "svelte": ">=5",
     "vue": ">=3"
   },
   "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },
@@ -230,6 +243,9 @@
     }
   },
   "devDependencies": {
+    "@angular/compiler": "20.3.35",
+    "@angular/compiler-cli": "20.3.35",
+    "@angular/core": "20.3.35",
     "@eslint/js": "^9.36.0",
     "@torph/test-cases": "workspace:*",
     "@types/react": "^18.2.15",
@@ -242,6 +258,7 @@
     "prettier": "^3.0.3",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "rxjs": "^7.8.2",
     "svelte": "^5.0.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",

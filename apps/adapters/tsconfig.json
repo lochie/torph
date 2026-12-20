@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "outDir": "dist"
+  },
+  "angularCompilerOptions": { "strictTemplates": true },
+  "include": ["angular.ts", "solid.tsx"]
+}

@@ -18,6 +18,8 @@ export class MorphController {
     this.element = element;
     this.options = options;
     this.instance?.destroy();
+    // A plugin change can cancel a queued clear before it reaches the old instance.
+    if (this.instance && this.lastText === "") element.textContent = "";
     this.instance = new TextMorph({ element, ...options });
 
     if (this.lastText !== "") {
@@ -37,6 +39,7 @@ export class MorphController {
     // A plugin is set up with the instance, so a new list builds a new one.
     if (
       this.element &&
+      merged.plugins !== this.options.plugins &&
       JSON.stringify(pluginsKey(merged.plugins)) !==
         JSON.stringify(pluginsKey(this.options.plugins))
     )
