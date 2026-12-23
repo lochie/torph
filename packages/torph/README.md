@@ -49,6 +49,18 @@ import { mask } from "torph/plugins/mask";
 
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
+### Stencil
+
+Spray letters through a stencil.
+
+```tsx
+import { stencil } from "torph/plugins/stencil";
+
+<TextMorph plugins={[stencil({ direction: "right" })]}>{label}</TextMorph>;
+```
+
+Two narrow gaps close as the paint settles. Set `color` for the spray. Use `direction: "left"` or `"right"` for a fixed order.
+
 ## Documentation
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).

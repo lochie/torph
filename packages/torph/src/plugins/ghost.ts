@@ -5,7 +5,7 @@
  * with no offsets so it sits where the box starts, unless the box already carries its own
  * (a leaving box does). Gone when the next morph aborts `signal`, or the caller removes it.
  */
-export function ghost(box: HTMLElement, signal: AbortSignal) {
+export function ghost(box: HTMLElement, signal?: AbortSignal) {
   const copy = box.cloneNode(true) as HTMLElement;
   for (const { name } of Array.from(copy.attributes))
     if (name.startsWith("torph-")) copy.removeAttribute(name);
@@ -13,7 +13,7 @@ export function ghost(box: HTMLElement, signal: AbortSignal) {
   copy.style.position = "absolute";
   copy.style.pointerEvents = "none";
   box.before(copy);
-  signal.addEventListener("abort", () => copy.remove(), { once: true });
+  signal?.addEventListener("abort", () => copy.remove(), { once: true });
   return copy;
 }
 
@@ -23,3 +23,28 @@ export const removeAfter = (copy: HTMLElement, animation: Animation) => {
   animation.finished.then(remove, remove);
   return animation;
 };
+
+// Release detached copies even when the last morph stays on screen indefinitely.
+export function temporary(
+  copy: HTMLElement,
+  signal: AbortSignal,
+  animations: Animation[],
+  original?: HTMLElement,
+) {
+  const was = original?.style.visibility;
+  if (original) original.style.visibility = "hidden";
+  const release = () => {
+    signal.removeEventListener("abort", stop);
+    copy.remove();
+    if (original) original.style.visibility = was!;
+  };
+  const stop = () => {
+    release();
+    animations.forEach((animation) => animation.cancel());
+  };
+  signal.addEventListener("abort", stop, { once: true });
+  const settled = () => {
+    if (!signal.aborted) release();
+  };
+  animations[0]!.finished.then(settled, settled);
+}

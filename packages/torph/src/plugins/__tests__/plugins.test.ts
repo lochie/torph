@@ -13,6 +13,7 @@ import { typewriter } from "../typewriter";
 import { tokens } from "../tokens";
 import { odometer } from "../odometer";
 import { wave } from "../wave";
+import { stencil } from "../stencil";
 import { inflate } from "../inflate";
 import { caseless } from "../caseless";
 import { squash } from "../squash";
@@ -428,6 +429,33 @@ describe("wave", () => {
     expect(drops[1]!.options.delay).toBeGreaterThan(
       drops[0]!.options.delay ?? 0,
     );
+  });
+});
+
+describe("stencil", () => {
+  it("removes old spray on interruption", () => {
+    const { morph, element } = mount({ plugins: [stencil()] });
+    morph.update("AB");
+    morph.update("CD");
+    const spray = Array.from(
+      element.querySelectorAll<HTMLElement>("[aria-hidden=true]"),
+    ).filter((el) => el.style.backgroundClip === "text");
+    expect(spray).toHaveLength(2);
+    morph.update("EF");
+    expect(spray.every((el) => !el.isConnected)).toBe(true);
+  });
+
+  it("prints through two stencil bridges", () => {
+    const { morph } = mount({ plugins: [stencil()] });
+    morph.update("AB");
+    const calls = animations(() => morph.update("CD")).filter((c) =>
+      c.frames.includes("polygon("),
+    );
+    expect(calls).toHaveLength(6);
+    for (const { options } of calls)
+      expect(
+        Number(options.duration) + (options.delay ?? 0),
+      ).toBeLessThanOrEqual(40.001);
   });
 });
 
@@ -940,6 +968,7 @@ describe("at rest", () => {
     smoke,
     glitch,
     neon,
+    stencil,
     shatter,
     stamp,
     roll,
