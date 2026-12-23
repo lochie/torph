@@ -49,6 +49,18 @@ import { mask } from "torph/plugins/mask";
 
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
+### Origami
+
+Fold the strokes of each changing character in 3D.
+
+```tsx
+import { origami } from "torph/plugins/origami";
+
+<TextMorph plugins={[origami({ direction: "down" })]}>{label}</TextMorph>;
+```
+
+The default `pattern: "random"` mixes three folds across the text. Choose `"crease"` for a diagonal fold, `"pleat"` for two linked folds or `"envelope"` for two sides that close inward. Set `direction: "up"` to reverse the rotation.
+
 ## Documentation
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).
