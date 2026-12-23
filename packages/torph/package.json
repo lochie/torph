@@ -67,6 +67,11 @@
       "import": "./dist/plugins/odometer/index.mjs",
       "require": "./dist/plugins/odometer/index.js"
     },
+    "./plugins/peel": {
+      "types": "./dist/plugins/peel/index.d.ts",
+      "import": "./dist/plugins/peel/index.mjs",
+      "require": "./dist/plugins/peel/index.js"
+    },
     "./plugins/inflate": {
       "types": "./dist/plugins/inflate/index.d.ts",
       "import": "./dist/plugins/inflate/index.mjs",

@@ -49,6 +49,20 @@ import { mask } from "torph/plugins/mask";
 
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
+### Peel
+
+Lift the edge of each changing character to reveal the next one.
+
+```tsx
+import { peel } from "torph/plugins/peel";
+
+<TextMorph plugins={[peel({ from: "top", back: "#e5bd69" })]}>
+  {label}
+</TextMorph>;
+```
+
+Set `from` to `"top"` or `"bottom"` to pin the starting edge. By default each change picks an edge at random. Set `back` to a CSS color for the underside.
+
 ## Documentation
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).

@@ -13,6 +13,7 @@ import { typewriter } from "../typewriter";
 import { tokens } from "../tokens";
 import { odometer } from "../odometer";
 import { wave } from "../wave";
+import { peel } from "../peel";
 import { inflate } from "../inflate";
 import { caseless } from "../caseless";
 import { squash } from "../squash";
@@ -428,6 +429,56 @@ describe("wave", () => {
     expect(drops[1]!.options.delay).toBeGreaterThan(
       drops[0]!.options.delay ?? 0,
     );
+  });
+});
+
+describe("peel", () => {
+  it("rolls an added character on while replacing another", () => {
+    const { morph } = mount({ plugins: [peel()] });
+    morph.update("COLD");
+    const calls = animations(() => morph.update("GOLD!"));
+    const rolled = calls.filter(
+      (c) => c.options.direction === "reverse" && c.frames.includes("rotateX("),
+    );
+    expect(rolled.length).toBeGreaterThan(0);
+    expect(rolled.every((c) => c.box.textContent === "!")).toBe(true);
+  });
+
+  it("uncovers the replacement under a rolling edge", () => {
+    const { morph, element } = mount({
+      plugins: [peel({ from: "top", back: "gold" })],
+    });
+    morph.update("AB");
+    const calls = animations(() => morph.update("CD"));
+    expect(calls.filter((c) => c.frames.includes("rotateX("))).toHaveLength(10);
+    expect(calls.filter((c) => c.frames.includes("clipPath"))).toHaveLength(14);
+    for (const { options } of calls)
+      expect(
+        Number(options.duration) + (options.delay ?? 0),
+      ).toBeLessThanOrEqual(40.001);
+    const lifted = Array.from(
+      element.querySelectorAll('[aria-hidden="true"]'),
+    ).filter((el) => (el as HTMLElement).style.perspective);
+    expect(lifted).toHaveLength(2);
+    for (const { box } of calls.filter((c) => c.frames.includes("rotateX(")))
+      expect((box as HTMLElement).style.backfaceVisibility).toBe("visible");
+    morph.update("EF");
+    expect(lifted.every((el) => !el.isConnected)).toBe(true);
+  });
+  it("presses letters onto an empty line in reverse", () => {
+    const { morph } = mount({ plugins: [peel({ from: "bottom" })] });
+    morph.update("B");
+    morph.update("");
+    const calls = animations(() => morph.update("A"));
+    const strips = calls.filter((c) => c.frames.includes("rotateX("));
+    expect(strips).toHaveLength(5);
+    expect(strips.every((c) => c.options.direction === "reverse")).toBe(true);
+  });
+  it("skips temporary layers with zero duration", () => {
+    const { morph, element } = mount({ plugins: [peel()], duration: 0 });
+    morph.update("A");
+    morph.update("B");
+    expect(element.querySelector('[style*="perspective"]')).toBeNull();
   });
 });
 
@@ -940,6 +991,7 @@ describe("at rest", () => {
     smoke,
     glitch,
     neon,
+    peel,
     shatter,
     stamp,
     roll,
