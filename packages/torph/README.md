@@ -49,6 +49,18 @@ import { mask } from "torph/plugins/mask";
 
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
+### Ash
+
+Let changing letters dissolve into smoke and lift fine ash from their strokes.
+
+```tsx
+import { ash } from "torph/plugins/ash";
+
+<TextMorph plugins={[ash({ strength: 1 })]}>{label}</TextMorph>;
+```
+
+Set `strength` between 0 and 2 to adjust the blur. Set `shine` to a CSS color to tint the particles. Retained letters stay sharp. Mixed-direction lines stay together to preserve the reading order.
+
 ## Documentation
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).

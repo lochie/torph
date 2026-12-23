@@ -13,6 +13,7 @@ import { typewriter } from "../typewriter";
 import { tokens } from "../tokens";
 import { odometer } from "../odometer";
 import { wave } from "../wave";
+import { ash } from "../ash";
 import { inflate } from "../inflate";
 import { caseless } from "../caseless";
 import { squash } from "../squash";
@@ -428,6 +429,46 @@ describe("wave", () => {
     expect(drops[1]!.options.delay).toBeGreaterThan(
       drops[0]!.options.delay ?? 0,
     );
+  });
+});
+
+describe("ash", () => {
+  it("omits blur entirely when disabled", () => {
+    const { morph } = mount({ plugins: [ash({ strength: 0 })] });
+    morph.update("Fire");
+    expect(
+      animations(() => morph.update("Dust")).some((c) =>
+        c.frames.includes("filter"),
+      ),
+    ).toBe(false);
+  });
+  it("keeps unchanged lines and restores direction after consecutive updates", async () => {
+    const { morph, element } = mount({ plugins: [ash()] });
+    morph.update("A");
+    morph.update("مرحبا");
+    morph.update("B");
+    morph.update("مرحبا\nStill");
+    await Promise.resolve();
+    expect(element.style.direction).toBe("");
+    const calls = animations(() => morph.update("سلام\nStill"));
+    expect(
+      calls.some(
+        (c) => c.box.textContent === "Still" && c.frames.includes("filter"),
+      ),
+    ).toBe(false);
+  });
+
+  it("diffuses only changed glyphs without an SVG filter", () => {
+    const { morph } = mount({ plugins: [ash()] });
+    morph.update("AB");
+    const calls = animations(() => morph.update("CD")).filter((c) =>
+      c.frames.includes("blur("),
+    );
+    expect(calls).toHaveLength(4);
+    for (const { options } of calls)
+      expect(
+        Number(options.duration) + (options.delay ?? 0),
+      ).toBeLessThanOrEqual(40.001);
   });
 });
 
@@ -940,6 +981,7 @@ describe("at rest", () => {
     smoke,
     glitch,
     neon,
+    ash,
     shatter,
     stamp,
     roll,

@@ -22,6 +22,7 @@ const entries = [
   { name: "plugins/tokens", path: "plugins/tokens/index.mjs" },
   { name: "plugins/odometer", path: "plugins/odometer/index.mjs" },
   { name: "plugins/wave", path: "plugins/wave/index.mjs" },
+  { name: "plugins/ash", path: "plugins/ash/index.mjs" },
   { name: "plugins/inflate", path: "plugins/inflate/index.mjs" },
   { name: "plugins/caseless", path: "plugins/caseless/index.mjs" },
   { name: "plugins/squash", path: "plugins/squash/index.mjs" },

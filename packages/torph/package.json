@@ -67,6 +67,11 @@
       "import": "./dist/plugins/odometer/index.mjs",
       "require": "./dist/plugins/odometer/index.js"
     },
+    "./plugins/ash": {
+      "types": "./dist/plugins/ash/index.d.ts",
+      "import": "./dist/plugins/ash/index.mjs",
+      "require": "./dist/plugins/ash/index.js"
+    },
     "./plugins/inflate": {
       "types": "./dist/plugins/inflate/index.d.ts",
       "import": "./dist/plugins/inflate/index.mjs",

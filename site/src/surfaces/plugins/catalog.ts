@@ -47,6 +47,7 @@ export const GROUPS = [
     title: "Playful",
     summary: "Character for a moment that wants it.",
     plugins: [
+      { name: "ash", summary: "Changing letters drift away in a trail of ash." },
       { name: "squash", summary: "Stretch, squash and splat." },
       { name: "wave", summary: "Letters drop in with a bounce." },
       { name: "stamp", summary: "New text slams down like a stamp." },
