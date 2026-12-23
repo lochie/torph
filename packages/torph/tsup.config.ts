@@ -63,6 +63,7 @@ export default defineConfig((options) => {
         "plugins/tokens/index": "src/plugins/tokens/index.ts",
         "plugins/odometer/index": "src/plugins/odometer/index.ts",
         "plugins/wave/index": "src/plugins/wave/index.ts",
+        "plugins/gravity/index": "src/plugins/gravity/index.ts",
         "plugins/inflate/index": "src/plugins/inflate/index.ts",
         "plugins/caseless/index": "src/plugins/caseless/index.ts",
         "plugins/squash/index": "src/plugins/squash/index.ts",
