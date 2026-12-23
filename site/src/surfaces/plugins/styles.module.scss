@@ -122,6 +122,14 @@
   color: #fff;
 }
 
+[id="peel"] {
+  .morph {
+    font-size: 2rem;
+    font-weight: 650;
+    font-variant-ligatures: none;
+  }
+}
+
 .mono {
   font-family: var(--font-mono);
   font-size: 1.125rem;
