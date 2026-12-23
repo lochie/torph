@@ -16,6 +16,7 @@ import { TokensDemo } from "./tokens";
 import { CountdownDemo, OdometerDemo } from "./odometer";
 import { WaveDemo } from "./wave";
 import { CaselessDemo } from "./caseless";
+import { StencilDemo } from "./stencil";
 import { SquashDemo } from "./squash";
 import { RedlineCodeDemo } from "./redline";
 import { CountupDemo } from "./countup";
@@ -71,6 +72,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   tokens: { Demo: TokensDemo },
   caseless: { Demo: CaselessDemo },
   typewriter: { Demo: TypewriterDemo },
+  stencil: { Demo: StencilDemo },
   squash: { Demo: SquashDemo },
   wave: { Demo: WaveDemo },
   stamp: { Demo: StampDemo },
