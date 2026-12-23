@@ -13,6 +13,7 @@ import { typewriter } from "../typewriter";
 import { tokens } from "../tokens";
 import { odometer } from "../odometer";
 import { wave } from "../wave";
+import { gravity } from "../gravity";
 import { inflate } from "../inflate";
 import { caseless } from "../caseless";
 import { squash } from "../squash";
@@ -428,6 +429,49 @@ describe("wave", () => {
     expect(drops[1]!.options.delay).toBeGreaterThan(
       drops[0]!.options.delay ?? 0,
     );
+  });
+});
+
+describe("gravity", () => {
+  it("skips invisible spaces and clamps invalid rebounds", () => {
+    const { morph } = mount({ plugins: [gravity({ bounce: NaN })] });
+    morph.update("ab cd");
+    const calls = animations(() => morph.update("XYZ"));
+    expect(calls.some((c) => c.frames.includes("NaN"))).toBe(false);
+    expect(
+      calls.some(
+        (c) => !c.box.textContent?.trim() && c.frames.includes("rotate("),
+      ),
+    ).toBe(false);
+  });
+
+  for (const order of ["forward", "reverse", "random"] as const) {
+    it("orders the stagger with " + order, () => {
+      const { morph } = mount({ plugins: [gravity({ order })] });
+      morph.update("ABCD");
+      const ranks = (to: string) =>
+        animations(() => morph.update(to))
+          .filter((c) => c.frames.includes("translateY("))
+          .map((c) => c.options.delay ?? 0);
+      const a = ranks("WXYZ");
+      const b = ranks("ABCD");
+      expect(new Set(a).size).toBe(4);
+      expect(new Set(b).size).toBe(4);
+      if (order === "random") expect(a.indexOf(0)).not.toBe(b.indexOf(0));
+      else expect(a.indexOf(0)).toBe(order === "forward" ? 0 : 3);
+    });
+  }
+  it("drops each new letter and settles on the baseline", () => {
+    const { morph } = mount({ plugins: [gravity()] });
+    morph.update("AB");
+    const calls = animations(() => morph.update("CD")).filter((c) =>
+      c.frames.includes("translateY("),
+    );
+    expect(calls).toHaveLength(2);
+    for (const { options } of calls)
+      expect(
+        Number(options.duration) + (options.delay ?? 0),
+      ).toBeLessThanOrEqual(40.001);
   });
 });
 
@@ -940,6 +984,7 @@ describe("at rest", () => {
     smoke,
     glitch,
     neon,
+    gravity,
     shatter,
     stamp,
     roll,

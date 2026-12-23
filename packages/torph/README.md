@@ -49,6 +49,18 @@ import { mask } from "torph/plugins/mask";
 
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
+### Gravity
+
+Drop letters onto the baseline and let them bounce.
+
+```tsx
+import { gravity } from "torph/plugins/gravity";
+
+<TextMorph plugins={[gravity({ bounce: 0.26 })]}>{label}</TextMorph>;
+```
+
+Choose `order: "random"` (default), `"forward"` or `"reverse"`. Random order changes the first drop on each full replacement. Set `bounce` between 0 and 0.6 to control the rebound height.
+
 ## Documentation
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).
