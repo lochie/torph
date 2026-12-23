@@ -13,6 +13,7 @@ import { typewriter } from "../typewriter";
 import { tokens } from "../tokens";
 import { odometer } from "../odometer";
 import { wave } from "../wave";
+import { origami } from "../origami";
 import { inflate } from "../inflate";
 import { caseless } from "../caseless";
 import { squash } from "../squash";
@@ -429,6 +430,76 @@ describe("wave", () => {
       drops[0]!.options.delay ?? 0,
     );
   });
+});
+
+describe("origami", () => {
+  it("leaves the new ink visible when a folding transition is interrupted", () => {
+    const { morph, element } = mount({ plugins: [origami()] });
+    morph.update("AB");
+    morph.update("CD");
+    const kept = boxes(element).find((b) => b.textContent === "C")!;
+    expect(kept.style.visibility).toBe("hidden");
+    morph.update("CE");
+    expect(kept.style.visibility).not.toBe("hidden");
+  });
+
+  for (const [pattern, count] of [
+    ["crease", 2],
+    ["pleat", 3],
+    ["envelope", 3],
+  ] as const) {
+    it("folds each glyph into the " + pattern + " pattern", () => {
+      // Classic claims the digit when appended by mount().
+      const element = document.createElement("span");
+      document.body.appendChild(element);
+      const morph = new TextMorph({
+        element,
+        plugins: [origami({ pattern })],
+        duration: 40,
+      });
+      mounted.push(morph);
+      morph.update("A?");
+      const calls = animations(() => morph.update("8!"));
+      expect(
+        calls.filter((c) => c.frames.includes("perspective(")),
+      ).toHaveLength(4);
+      expect(calls.filter((c) => c.frames.includes("textShadow"))).toHaveLength(
+        count * 4,
+      );
+      expect(calls.some((c) => c.frames.includes("backgroundColor"))).toBe(
+        false,
+      );
+      expect(calls.some((c) => c.frames.includes("rotate3d("))).toBe(true);
+      for (const { box } of calls.filter((c) =>
+        c.frames.includes("textShadow"),
+      )) {
+        expect((box as HTMLElement).style.backfaceVisibility).toBe("visible");
+        expect(
+          (box.firstElementChild as HTMLElement).style.backfaceVisibility,
+        ).toBe("visible");
+      }
+      if (pattern === "pleat") {
+        const tip = calls.find((call) => call.frames.includes("textShadow"))!;
+        const frames = JSON.parse(tip.frames) as { transform: string }[];
+        const joints = frames.map(({ transform }) =>
+          Array.from(transform.matchAll(/,(-?[\d.]+)deg\)/g), (match) =>
+            Number(match[1]),
+          ),
+        );
+        expect(joints.every((angles) => angles.length === 2)).toBe(true);
+        expect(joints.some(([base, flap]) => base === 0 && flap !== 0)).toBe(
+          true,
+        );
+        expect(
+          joints.some(([base, flap]) => base !== 0 && Math.abs(flap!) === 180),
+        ).toBe(true);
+      }
+      for (const { options } of calls)
+        expect(
+          Number(options.duration) + (options.delay ?? 0),
+        ).toBeLessThanOrEqual(40.001);
+    });
+  }
 });
 
 describe("inflate", () => {
@@ -940,6 +1011,7 @@ describe("at rest", () => {
     smoke,
     glitch,
     neon,
+    origami,
     shatter,
     stamp,
     roll,

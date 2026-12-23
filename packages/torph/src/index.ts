@@ -36,3 +36,4 @@ export {
   segmentNumber,
 } from "./lib/text-morph/utils/number";
 export type { NumberSegment } from "./lib/text-morph/utils/number";
+export type { OrigamiOptions } from "./plugins/origami";

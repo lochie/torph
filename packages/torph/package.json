@@ -67,6 +67,11 @@
       "import": "./dist/plugins/odometer/index.mjs",
       "require": "./dist/plugins/odometer/index.js"
     },
+    "./plugins/origami": {
+      "types": "./dist/plugins/origami/index.d.ts",
+      "import": "./dist/plugins/origami/index.mjs",
+      "require": "./dist/plugins/origami/index.js"
+    },
     "./plugins/inflate": {
       "types": "./dist/plugins/inflate/index.d.ts",
       "import": "./dist/plugins/inflate/index.mjs",
