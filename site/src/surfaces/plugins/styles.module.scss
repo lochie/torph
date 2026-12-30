@@ -122,6 +122,46 @@
   color: #fff;
 }
 
+[id="portal"] {
+  .stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @media (max-width: 600px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .stage {
+    container-type: inline-size;
+    min-height: 10.75rem;
+    overflow: clip;
+  }
+
+  .morph {
+    min-width: 100%;
+    text-align: center;
+    font-size: min(18cqi, 1.875rem);
+    font-weight: 600;
+    line-height: 1.12;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage:first-child .morph {
+    font-size: min(21cqi, 2.125rem);
+    font-weight: 650;
+  }
+
+  .stage:nth-child(2) .morph {
+    font-family: var(--font-secondary);
+  }
+
+  .stage:last-child .morph {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+}
+
 .mono {
   font-family: var(--font-mono);
   font-size: 1.125rem;

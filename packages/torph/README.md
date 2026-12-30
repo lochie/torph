@@ -49,6 +49,26 @@ import { mask } from "torph/plugins/mask";
 
 See every plugin moving on the [plugins page](https://torph.dev/plugins).
 
+### Portal
+
+Choose one effect per label. Each uses Torph's configured easing and duration.
+
+```tsx
+import { through, wrap, fold } from "torph/plugins/portal";
+
+<TextMorph plugins={[through()]}>{time}</TextMorph>;
+<TextMorph plugins={[wrap()]}>{heading}</TextMorph>;
+<TextMorph plugins={[fold()]}>{message}</TextMorph>;
+```
+
+- `through()` moves text through a letter opening or the space between words. A time such as `08:01` pivots around the colon.
+- `wrap()` moves text across opposite edges. Explicit line breaks let each row move separately.
+- `fold()` folds changed letters along a crease. Longer text folds by word.
+
+Rapid updates speed up the current transition up to 3× and retain only the latest destination. The accessible text updates immediately. You can also use `portal({ mode: "through" })`, `portal({ mode: "wrap" })` or `portal({ mode: "fold" })`.
+
+For paired openings, import `portal` from the same entry point. Use `portal()` for downward travel or `portal({ direction: "up" })` to reverse it. Set `color` for both rims and `destination` for a separate exit color. Leave space above and below the label.
+
 ## Documentation
 
 Options, numbers, plugins and writing your own are at [torph.dev/docs](https://torph.dev/docs).

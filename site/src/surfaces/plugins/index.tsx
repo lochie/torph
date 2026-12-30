@@ -34,6 +34,7 @@ import { SlotDemo } from "./slot";
 import { DissolveDemo } from "./dissolve";
 import { RippleDemo } from "./ripple";
 import { InflateDemo } from "./inflate";
+import { PortalDemo } from "./portal";
 import { GROUPS, type PluginName } from "./catalog";
 import { PluginName as PluginNameContext } from "./compare";
 import { Showcase } from "./showcase";
@@ -83,6 +84,7 @@ const DEMOS: Record<PluginName, { Demo: ComponentType; wide?: boolean }> = {
   dissolve: { Demo: DissolveDemo },
   ripple: { Demo: RippleDemo },
   inflate: { Demo: InflateDemo },
+  portal: { Demo: PortalDemo, wide: true },
 };
 
 const INTRO = `import { blur } from "torph/plugins/blur";
@@ -91,8 +93,15 @@ const INTRO = `import { blur } from "torph/plugins/blur";
   {value}
 </TextMorph>`;
 
-const usage = (name: PluginName) =>
-  `import { ${name} } from "torph/plugins/${name}";\n\nplugins={[${name}()]}`;
+const usage = (name: PluginName) => {
+  if (name === "portal")
+    return `import { through, wrap, fold } from "torph/plugins/portal";
+
+// Use through(), wrap() or fold().
+plugins={[through()]}`;
+
+  return `import { ${name} } from "torph/plugins/${name}";\n\nplugins={[${name}()]}`;
+};
 
 const Card = ({
   name,

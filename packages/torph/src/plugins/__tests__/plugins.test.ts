@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { classic } from "../../lib/text-morph/plugins";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { TextMorph } from "../../lib/text-morph";
 import type { TextMorphOptions } from "../../lib/text-morph/types";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
@@ -13,6 +13,7 @@ import { typewriter } from "../typewriter";
 import { tokens } from "../tokens";
 import { odometer } from "../odometer";
 import { wave } from "../wave";
+import { portal } from "../portal";
 import { inflate } from "../inflate";
 import { caseless } from "../caseless";
 import { squash } from "../squash";
@@ -428,6 +429,285 @@ describe("wave", () => {
     expect(drops[1]!.options.delay).toBeGreaterThan(
       drops[0]!.options.delay ?? 0,
     );
+  });
+});
+
+describe("portal", () => {
+  it.each(["through", "wrap", "fold"] as const)(
+    "finishes the active %s pass and renders only the latest request",
+    async (mode) => {
+      const { element, morph } = mount({ plugins: [portal({ mode })] });
+      morph.update("Go!");
+      morph.update("Wait?");
+      // happy-dom omits descendants and ignores the animation id option.
+      const pass = element.animate({ opacity: [1, 1] }, 400);
+      pass.id = "torph-portal";
+      const other = element.animate({ opacity: [1, 1] }, 400);
+      const text = () =>
+        boxes(element)
+          .map((b) => b.textContent)
+          .join("");
+      for (const value of ["A", "B", "C", "Done!"]) morph.update(value);
+      expect(pass.playbackRate).toBe(3);
+      expect(other.playbackRate).toBe(1);
+      expect(text()).toBe("Wait?");
+      expect(element.querySelector("[torph-sr]")?.textContent).toBe("Done!");
+      pass.finish();
+      other.finish();
+      await wait(0);
+      expect(text()).toBe("Done!");
+    },
+  );
+
+  it("discards deferred work on destroy", async () => {
+    const { element, morph } = mount({ plugins: [portal({ mode: "wrap" })] });
+    morph.update("AB");
+    morph.update("CD");
+    const pass = element.animate({ opacity: [1, 1] }, 400);
+    pass.id = "torph-portal";
+    morph.update("EF");
+    expect(pass.playbackRate).toBe(1.8);
+    morph.destroy();
+    mounted.pop();
+    await wait(0);
+    expect(element.hasAttribute("torph-root")).toBe(false);
+  });
+
+  it("keeps the digits around a separator together for shaping in Through", () => {
+    const { element, morph } = mount({
+      plugins: [portal({ mode: "through" })],
+    });
+    morph.update("07:59");
+    for (const value of ["08:00", "08:01", "9:59", "10:00", "12,480", "12.5"]) {
+      morph.update(value);
+      expect(boxes(element).map((b) => b.textContent)).toEqual([value]);
+      expect(element.querySelector("[torph-sr]")?.textContent).toBe(value);
+    }
+    morph.update("Done!");
+    expect(element.querySelector("[torph-figure]")).toBeNull();
+  });
+
+  it.each(["Hello", "Hello world", "A longer sentence with several words"])(
+    "leaves %s intact when the final punctuation changes in Through",
+    (value) => {
+      const { element, morph } = mount({
+        plugins: [portal({ mode: "through" })],
+      });
+      morph.update(value);
+      const word = boxes(element);
+      for (const suffix of ["!", "!!", "?", ""]) {
+        morph.update(value + suffix);
+        const next = boxes(element);
+        word.forEach((box, i) => expect(next[i]).toBe(box));
+      }
+    },
+  );
+
+  it("waits for the longest fold and releases paused faces on return to the same target", async () => {
+    vi.useFakeTimers();
+    try {
+      const { element, morph } = mount({
+        plugins: [portal({ mode: "fold" })],
+        duration: 1000,
+      });
+      morph.update("A");
+      morph.update("B");
+      const faces = [365, 975].map((duration) => {
+        const face = element.animate({ opacity: [1, 1] }, duration);
+        face.id = "torph-portal";
+        return face;
+      });
+      morph.update("C");
+      morph.update("B");
+      faces.forEach((a) => a.pause());
+      await vi.advanceTimersByTimeAsync(450);
+      expect(faces[1]!.playState).toBe("paused");
+      await vi.advanceTimersByTimeAsync(530);
+      expect(faces.map((a) => a.playState)).toEqual(["finished", "finished"]);
+      expect(element.querySelector("[torph-sr]")?.textContent).toBe("B");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(["through", "wrap"] as const)(
+    "cancels paused %s arrivals on destroy",
+    (mode) => {
+      const { element, morph } = mount({ plugins: [portal({ mode })] });
+      morph.update("AB");
+      morph.update("CD");
+      const arrivals = boxes(element).flatMap((box) => box.getAnimations());
+      expect(arrivals.length).toBeGreaterThan(0);
+      arrivals.forEach((a) => a.pause());
+      morph.destroy();
+      mounted.pop();
+      expect(arrivals.every((a) => a.playState === "idle")).toBe(true);
+    },
+  );
+
+  it("clears Wrap clipping after the last row settles", async () => {
+    const { element, morph } = mount({ plugins: [portal({ mode: "wrap" })] });
+    morph.update("More\nthan\ntwo");
+    morph.update("One\nline");
+    expect(element.hasAttribute("torph-wrap")).toBe(true);
+    await wait(100);
+    expect(element.hasAttribute("torph-wrap")).toBe(false);
+  });
+
+  it("keeps Fold ahead of classic groups and releases its faces even in held boxes", async () => {
+    const { morph, element } = mount({ plugins: [portal({ mode: "fold" })] });
+    morph.update("ABCDEF");
+    morph.update("UVWXYZ");
+    expect(element.querySelectorAll("[torph-fold]")).toHaveLength(12);
+    for (const animation of element.getAnimations({ subtree: true }))
+      animation.finish();
+    await wait(60);
+    expect(element.querySelectorAll("[torph-fold]")).toHaveLength(0);
+    expect(
+      boxes(element)
+        .map((el) => el.textContent)
+        .join(""),
+    ).toBe("UVWXYZ");
+  });
+  it("removes the Wrap clipping rule on destroy", () => {
+    const { element, morph } = mount({ plugins: [portal({ mode: "wrap" })] });
+    morph.update("POOL");
+    morph.update("LOOP");
+    expect(element.getAttribute("torph-wrap")).toBe("x");
+    morph.destroy();
+    mounted.pop();
+    expect(element.hasAttribute("torph-wrap")).toBe(false);
+  });
+
+  it.each(["through", "wrap", "fold"] as const)(
+    "keeps %s within the morph and preserves multiline content",
+    (mode) => {
+      const { element, morph } = mount({ plugins: [portal({ mode })] });
+      morph.update("One day at a time.");
+      const text =
+        "This is a fairly long line.\nA second one!\n👋🏽 Café\nFourth line";
+      const calls = animations(() => morph.update(text));
+      expect(calls.some((c) => c.frames.includes("transform"))).toBe(true);
+      for (const { options } of calls)
+        expect(
+          Number(options.duration) + (options.delay ?? 0),
+        ).toBeLessThanOrEqual(40.001);
+      const active = boxes(element);
+      expect(
+        active
+          .map((b) => (b.tagName === "BR" ? "\n" : b.textContent))
+          .join("")
+          .replaceAll("\u00a0", " "),
+      ).toBe(text);
+      expect(active.length).toBeLessThan(text.length);
+      morph.update("");
+      morph.update("Hello 👋🏽");
+      expect(element.querySelector("[torph-sr]")?.textContent).toBe("Hello 👋🏽");
+      expect(boxes(element).some((b) => b.textContent?.includes("👋🏽"))).toBe(
+        true,
+      );
+    },
+  );
+
+  it("only folds the changed word in a sentence", () => {
+    const { element, morph } = mount(
+      { plugins: [portal({ mode: "fold" })] },
+      { rest: true },
+    );
+    morph.update("One step at a time.");
+    morph.update("One day at a time.");
+    expect(element.querySelectorAll("[torph-fold]")).toHaveLength(7);
+    const old = Array.from(element.querySelectorAll("[torph-fold]"));
+    morph.update("One day in June.");
+    expect(old.every((e) => !e.isConnected)).toBe(true);
+  });
+
+  it("uses opposite edges and closes all openings on interruption", () => {
+    const { morph } = mount({ plugins: [portal()] });
+    morph.update("AB");
+    const calls = animations(() => morph.update("CD"));
+    const cut = calls.filter((c) => c.frames.includes("clipPath"));
+    expect(cut).toHaveLength(4);
+    expect(cut.every((c) => !c.frames.includes('"color"'))).toBe(true);
+    expect(
+      cut.filter((c) => c.frames.includes("translateY(100%)")),
+    ).toHaveLength(2);
+    expect(
+      cut.filter((c) => c.frames.includes("translateY(-100%)")),
+    ).toHaveLength(2);
+    for (const { options } of calls)
+      expect(
+        Number(options.duration) + (options.delay ?? 0),
+      ).toBeLessThanOrEqual(40.001);
+    const rims = calls.filter(
+      (c) =>
+        c.box.getAttribute("aria-hidden") === "true" &&
+        c.box.hasAttribute("torph-portal"),
+    );
+    expect(rims).toHaveLength(2);
+    expect(rims.map((c) => c.box.textContent).sort()).toEqual(["AB", "CD"]);
+    morph.update("EF");
+    expect(rims.every((c) => !c.box.isConnected)).toBe(true);
+  });
+  it("keeps custom colours on the rims", () => {
+    const { morph } = mount({
+      plugins: [portal({ color: "red", destination: "blue" })],
+    });
+    morph.update("A");
+    const calls = animations(() => morph.update("B"));
+    const rims = calls.filter((c) => c.box.hasAttribute("torph-portal"));
+    expect(
+      rims
+        .map((c) => (c.box.firstElementChild as HTMLElement).style.color)
+        .sort(),
+    ).toEqual(["blue", "red"]);
+  });
+  it("only opens around the changed letter in a partial replacement", () => {
+    const { morph } = mount({ plugins: [portal()] });
+    morph.update("COLD");
+    const calls = animations(() => morph.update("GOLD"));
+    const rims = calls.filter((c) => c.box.hasAttribute("torph-portal"));
+    expect(rims.map((c) => c.box.textContent).sort()).toEqual(["C", "G"]);
+  });
+  it("overlaps paired cuts with immediate and delayed arrivals", () => {
+    const { morph } = mount({ plugins: [portal()] });
+    morph.update("ABC");
+    const calls = animations(() => morph.update("XYZ"));
+    const outgoing = calls.filter((c) => c.frames.includes("translateY(100%)"));
+    const incoming = calls.filter((c) =>
+      c.frames.includes("translateY(-100%)"),
+    );
+    expect(incoming).toHaveLength(3);
+    const lags = incoming.map(
+      ({ options }, i) =>
+        (options.delay ?? 0) - (outgoing[i]!.options.delay ?? 0),
+    );
+    expect(Math.min(...lags)).toBeCloseTo(0);
+    expect(Math.max(...lags)).toBeGreaterThan(7);
+    expect(Math.max(...lags)).toBeLessThan(
+      Number(outgoing[0]!.options.duration),
+    );
+  });
+  it("reverses an incoming letter and skips the start delay on an empty line", () => {
+    const { morph } = mount({ plugins: [portal({ direction: "up" })] });
+    morph.update("A");
+    morph.update("");
+    const calls = animations(() => morph.update("B"));
+    const entry = calls.find((c) => c.frames.includes("clipPath"))!;
+    expect(entry.options.delay).toBe(0);
+    expect(JSON.parse(entry.frames)[0]).toMatchObject({
+      offset: 0,
+      transform: expect.stringContaining("translateY(100%)"),
+    });
+  });
+  it("does not create openings for instant updates", () => {
+    const { morph } = mount({ plugins: [portal()], duration: 0 });
+    morph.update("A");
+    expect(
+      animations(() => morph.update("B")).filter((c) =>
+        c.frames.includes("clipPath"),
+      ),
+    ).toHaveLength(0);
   });
 });
 
@@ -944,6 +1224,7 @@ describe("at rest", () => {
     stamp,
     roll,
     lookalike,
+    portal,
     mask,
   };
   for (const [name, make] of Object.entries(all)) {
