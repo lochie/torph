@@ -3,10 +3,12 @@ node_modules
 benchmarks/.cache/
 # Records the machine that ran it — CPU model, platform, Node version.
 benchmarks/results.json
+benchmarks/rendering.json
+benchmarks/plugins.json
+benchmarks/legacy.json
 apps/*/dist
 
 # This is a pnpm workspace — other lockfiles only ever drift.
 package-lock.json
 yarn.lock
 site/src/surfaces/testbench/bundle-sizes.json
-

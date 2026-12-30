@@ -71,3 +71,36 @@ pnpm site:dev
 - Demo: <http://localhost:3000>
 - Testbench: <http://localhost:3000/testbench>
 - Examples: <http://localhost:3000/examples>
+
+## Rendering while text changes
+
+Run `pnpm build`, then `pnpm benchmark:render` from the workspace root with Playwright Chromium and WebKit installed. To compare two already built workspaces run `node scripts/rendering.mjs ../baseline ../candidate`. Set `BENCH_SAMPLES` for the number of timing runs per version (default 3) and `BENCH_OUTPUT` to change the output file. Optional `CHROMIUM_PATH` and `WEBKIT_PATH` select local browser executables. The runner serves built modules entirely through Playwright interception.
+
+Each fresh page warms up with the full sequence. Sixteen visible labels receive four queued changes six frames apart, then settle back to BREEZE. An unfinished animation, leftover exiting element or uncaught page error fails the run. The order alternates across timing samples.
+
+- `updateMs` is the median time per batch of 16 labels including the microtask and a forced layout.
+- `p95` is the median of the runs’ 95th-percentile animation frame intervals, in milliseconds. These intervals include frame scheduling and page work. They do not measure display presentation or GPU time.
+- `above25` counts intervals longer than 25 ms across all timing runs. Use raw intervals in `benchmarks/rendering.json` for rates.
+- A separate instrumented pass counts executed requestAnimationFrame callbacks, excluding the sampling loop. Chromium also reports Layout, UpdateLayoutTree and Paint trace event counts and the change in used JavaScript heap bytes between two forced collections. These are single samples. They cannot establish a leak or peak memory. WebKit leaves unsupported metrics null.
+
+The report records browser versions, machine details, build digests and raw samples. Keep comparisons on the same machine under comparable load.
+
+Use `BENCH_ENGINE=webkit` or `BENCH_ENGINE=chromium` to isolate a browser, and `BENCH_EFFECT=scramble` or `BENCH_EFFECT=classic` to isolate an effect.
+
+## Plugin coverage
+
+Run `pnpm build` then `pnpm benchmark:all` in the workspace root. This runs the rendering benchmark above and the plugin suite. Both use local builds. No plugin imports the test runner.
+
+`pnpm benchmark:plugins` discovers every direct `./plugins/<name>` export in the package manifest. It imports the corresponding ESM factory and exercises two labels with one plugin instance in Chromium and WebKit. New plugins join the suite automatically when exported. The runner expects the camelCase version of the entry name. Add representative inputs to `scripts/plugin-page.mjs` for special data formats, and additional option combinations to `scripts/plugins.mjs`.
+
+The suite checks playback, interruption, the final accessible value, visible text where plain text is restored, cancellation on destroy and reduced motion. The scheduled build receives 100 calls per label before the final frame. A build without that API receives one queued target. The test also drives magnetic pointer events and inspects glyph paths when those plugins are installed.
+
+A separate workload drives 16 labels over 24 frames with the same four text updates per animated label in each version. The report records executed animation frame callbacks and the largest number outstanding at once. The sampling loop bypasses instrumentation. Only the mixed workload and rendering benchmark use matched inputs across versions. Individual plugin frame samples include instrumentation, so use them as diagnostics.
+
+```sh
+node scripts/plugins.mjs ../before ../after
+PLUGIN_CORE=../after PLUGIN_OUTPUT=benchmarks/legacy.json node scripts/plugins.mjs ../before
+PLUGINS=scramble,rows BENCH_ENGINE=webkit node scripts/plugins.mjs
+```
+
+The comparison requires matching plugin exports. `PLUGIN_CORE` runs the older plugins against a replacement core. Old plugins and independent Frame Batching can still request frames separately. Use `STRICT_SHARED=1` for fully integrated builds to assert a single pending frame across the participating plugins. The default report goes to `benchmarks/plugins.json`. Any failure exits with a nonzero status.
