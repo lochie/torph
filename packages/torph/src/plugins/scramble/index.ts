@@ -1,3 +1,4 @@
+import { scheduleFrame, cancelFrame } from "../../lib/text-morph/frame";
 import { classic } from "../../lib/text-morph/plugins";
 import type { TorphPlugin } from "../../lib/text-morph/plugin";
 
@@ -16,16 +17,41 @@ export function scramble({
   rate = 40,
   stagger = 0.08,
 }: ScrambleOptions = {}): TorphPlugin {
+  const pick = () => glyphs[Math.floor(Math.random() * glyphs.length)]!;
   const random = (text: string) =>
-    text.replace(
-      /\S/g,
-      () => glyphs[Math.floor(Math.random() * glyphs.length)]!,
-    );
+    text.length === 1 && /\S/.test(text) ? pick() : text.replace(/\S/g, pick);
   // Spread over at most half the duration, however many letters move on that side.
   const start = (index: number, count: number, duration: number) =>
     index * Math.min(stagger, 0.5 / Math.max(1, count - 1)) * duration;
 
-  /** Shows random glyphs in `box` from `from` ms until `until` ms, then hands back. */
+  // One clock and one abort listener per morph, shared by entering and exiting letters.
+  type Job = (elapsed: number) => boolean;
+  const groups = new WeakMap<AbortSignal, Set<Job>>();
+  function group(signal: AbortSignal) {
+    const jobs = new Set<Job>();
+    const began = performance.now();
+    const tick = (now: number) => {
+      const elapsed =
+        signal.aborted || document.visibilityState === "hidden"
+          ? Infinity
+          : now - began;
+      for (const job of jobs) if (job(elapsed)) jobs.delete(job);
+      if (jobs.size) scheduleFrame(tick);
+      else {
+        groups.delete(signal);
+        signal.removeEventListener("abort", stop);
+      }
+    };
+    const stop = () => {
+      cancelFrame(tick);
+      tick(Infinity);
+    };
+    groups.set(signal, jobs);
+    signal.addEventListener("abort", stop, { once: true });
+    scheduleFrame(tick);
+    return jobs;
+  }
+
   const scrambling = (
     box: HTMLElement,
     text: string,
@@ -34,20 +60,21 @@ export function scramble({
     signal: AbortSignal,
   ) =>
     new Promise<void>((resolve) => {
-      const began = performance.now();
+      const active = groups.get(signal);
+      if (signal.aborted || (!active && document.visibilityState === "hidden"))
+        return resolve();
       let last = -Infinity;
-      const tick = (now: number) => {
-        // The next morph owns the box now, and its text with it.
-        if (signal.aborted) return resolve();
-        const at = now - began;
-        if (at >= until) return resolve();
-        if (at >= from && now - last >= rate) {
-          last = now;
+      (active ?? group(signal)).add((at) => {
+        if (at >= until || !Number.isFinite(at)) {
+          resolve();
+          return true;
+        }
+        if (at >= from && at - last >= rate) {
+          last = at;
           box.textContent = random(text);
         }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
+        return false;
+      });
     });
 
   return {

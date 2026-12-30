@@ -43,6 +43,7 @@ import {
   pluginIds,
 } from "./plugin";
 import { CLASSIC } from "./plugins";
+import { scheduleFrame } from "./frame";
 import { DIGIT_INK, NO_CLIP, slotClip } from "./utils/slot";
 import {
   placeDetached,
@@ -1288,7 +1289,7 @@ export class TextMorph {
       if (busy.length > 0) {
         Promise.allSettled(busy.map((a) => a.finished)).then(check);
       } else if (isContainerSettling(this.element)) {
-        requestAnimationFrame(check);
+        scheduleFrame(check);
       } else {
         if (!this.boxed(this.shown)) this.rest(this.shown);
         // Complete means at rest — after the join, not when the container stops.

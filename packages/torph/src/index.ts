@@ -1,3 +1,4 @@
+export { scheduleFrame, cancelFrame } from "./lib/text-morph/frame";
 export {
   DEFAULT_AS,
   DEFAULT_TEXT_MORPH_OPTIONS,
