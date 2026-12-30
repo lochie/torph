@@ -17,6 +17,8 @@ export type {
   ClaimContext,
   SegmentContext,
   MotionContext,
+  PlanContext,
+  Travel,
   RunContext,
   Hooks,
   HookSet,
