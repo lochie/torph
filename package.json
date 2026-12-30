@@ -20,6 +20,9 @@
     "version": "changeset version && git add --all",
     "test": "pnpm --filter=torph test",
     "typecheck": "pnpm --filter=torph typecheck",
+    "benchmark:all": "node scripts/rendering.mjs && node scripts/plugins.mjs",
+    "benchmark:plugins": "node scripts/plugins.mjs",
+    "benchmark:render": "node scripts/rendering.mjs",
     "benchmark": "node scripts/performance.mjs",
     "test:browser": "node scripts/browser-regressions.mjs",
     "release": "pnpm run typecheck && pnpm run test && pnpm build && changeset publish && git push --follow-tags"
