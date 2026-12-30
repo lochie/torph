@@ -73,3 +73,26 @@ You might also like:
 ## License
 
 MIT
+
+### Avoiding collisions
+
+Use `plugins: [avoid()]` for letters alone. To route around a button, pass the actual element.
+
+```ts
+import { TextMorph } from "torph";
+import { avoid } from "torph/plugins/avoid";
+
+const button = document.querySelector("#buy");
+const label = new TextMorph({
+  element,
+  plugins: [avoid({ obstacles: button ? [button] : [] })],
+});
+```
+
+- `debug: true` outlines letters involved in predicted crossings while they animate. Red indicates direct conflicts, green a detour and amber a fallback fade. Debug is off by default.
+- `mode: "detect"` keeps the straight path for comparison. The default `"avoid"` verifies two candidate directions when needed.
+- `onReport` receives the original counts in `initial`, the chosen `mode` (direct, detour or fade) and the counts of crossings during travel in `letters` and `objects`.
+- `obstacles` accepts elements or rectangles with x, y, width and height in local CSS pixels. Shared Text uses viewport coordinates. Each element is measured when a transition starts.
+- `bounds` optionally constrains the detour to an element or rectangle. `gap` adds space to the outer lane in CSS pixels. `steps` can be 8, 16 (default) or 24.
+
+Use avoid as the first persist plugin for plain text. The model covers axis-aligned persistent text boxes with shared progress. Numeric slots, entering and exiting glyphs keep their own effects. Keep endpoints clear and use a stationary, unscaled root. Obstacles that move during playback, clipping ancestors and glyph overhang are outside the model. A blocked or oversized group (over 128 letters or 64 obstacles) switches in place with a fade when a detour is needed.
