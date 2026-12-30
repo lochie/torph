@@ -70,6 +70,12 @@ You might also like:
 - Thanks to [Pugson](https://x.com/pugson) for putting up with my bullshit.
 - Thanks to [Benji](https://x.com/benjitaylor) for coining the `Torph` name and outlining the method in [Family Values](https://benji.org/family-values#:~:text=This%20effect%20is,0.5x).
 
+### Sharing a frame
+
+`scheduleFrame(callback)` and `cancelFrame(callback)` from `torph` share one animation frame request per loaded library instance. Use a stable callback reference. Scheduling the same reference twice queues it once. Schedule again inside a callback to run on the following frame. Cancel it when your plugin is aborted. The callback receives the browser's frame timestamp.
+
+Container settling and Scramble use the same queue. Ordinary `update`, microtask batching and native Web Animations retain their own timing. Libraries using their own requestAnimationFrame loops can opt in explicitly.
+
 ## License
 
 MIT
