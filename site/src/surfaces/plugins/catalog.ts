@@ -59,6 +59,10 @@ export const GROUPS = [
       { name: "dissolve", summary: "Letters break into dots and gather." },
       { name: "ripple", summary: "New letters ripple out from the change." },
       { name: "inflate", summary: "Letters inflate in and pop away." },
+      {
+        name: "portal",
+        summary: "Letters pass through openings, wrap around or fold in place.",
+      },
     ],
   },
 ] as const;
