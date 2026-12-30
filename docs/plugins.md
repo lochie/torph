@@ -23,6 +23,9 @@ type TorphPlugin<State = unknown> = {
   /** Serialisable options. Wrappers recreate the morph when it changes. */
   key?: string;
 
+  /** Finish a pass before showing the latest update. */
+  defer?(root: HTMLElement, signal: AbortSignal, resume: () => void): boolean;
+
   // Segmentation: word-level
   claim?(word: string, ctx: ClaimContext): boolean;
   segment?(word: string, ctx: SegmentContext): Segment[];
@@ -201,6 +204,10 @@ The engine still finds the runs: maximal stretches of entering, or leaving, boxe
 Every box is fitted to its text's own width for the length of a morph, so a plugin that changes a box's content mid-morph doesn't reflow the line. There is nothing to opt into.
 
 ### Settling and interruption
+
+During a morph, the first plugin with `defer` can return `true` to let the current motion finish. Keep only the newest `resume` callback and call it once when ready. Returning `false` interrupts immediately. Torph updates accessible text immediately and ignores callbacks after cancellation or teardown.
+
+Portal's Through, Wrap and Fold modes use this for rapid updates. Each new destination replaces the waiting one. Only Portal animations accelerate, up to 3×. Ordinary updates keep the configured duration and easing.
 
 A staying box that neither moved nor changed its text is left alone: its `persist` hook isn't called, and whatever it was doing carries on, rather than restarting on every update.
 

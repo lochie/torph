@@ -121,6 +121,8 @@ export type TorphPlugin<State = unknown> = {
   key?: string;
   /** Letters that fold to the same key match, and keep their box: `(c) => c.toLowerCase()` ignores case. */
   fold?(char: string): string;
+  /** Return true to finish a pass before resuming the latest update. An abort invalidates its callback. */
+  defer?(root: HTMLElement, signal: AbortSignal, resume: () => void): boolean;
   /** Values to morph through on the way, each `at` ms from the change; the last should be `to`. */
   tween?(
     from: string,

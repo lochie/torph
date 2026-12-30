@@ -802,6 +802,21 @@ export class TextMorph {
       // TODO: handle HTMLElement case
       throw new Error("HTMLElement not yet supported");
     }
+    if (this.morphing && this.options.duration) {
+      const defer = this.plugins.find((p) => p.defer)?.defer;
+      const signal = this.abort!.signal;
+      if (
+        defer?.(this.element, signal, () => {
+          if (signal.aborted || this.data !== formatted) return;
+          // Re-enter the normal queue from the visible value, preserving newer input.
+          this.data = this.shown;
+          if (!this.pending) this.queue(formatted, cursorIndex);
+        })
+      ) {
+        this.syncAccessibleText(this.data);
+        return;
+      }
+    }
     if (!this.isInitialRender) {
       if (this.morphing) this.options.onAnimationCancel?.();
       this.morphing = true;
